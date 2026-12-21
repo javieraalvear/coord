@@ -63,11 +63,9 @@ form button{height:50px;border:0;border-radius:6px;background:#ffc4da;color:#3a0
 #rel{min-height:2.7em;font-size:14px;line-height:1.35;max-width:none;flex:1;color:var(--soft)}
 .alert{margin-top:12px;padding:12px 16px;border-radius:6px;background:var(--tint);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;font-size:15px}
 #plan2{background:var(--tint)}
-.set{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px;margin:6px 0 22px;align-items:start}
+.set{max-width:320px;margin:6px 0 22px;align-items:start}
 .set select,.t select{height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:0 8px;font-size:16px;width:100%}
-.ck{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;font-size:15px;cursor:pointer;min-height:44px}
-.ck input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--ok)}
-.ck small,.hint{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+.hint{display:block;font-size:13px;font-weight:400;color:var(--soft)}
 #apr{margin:-4px 0 10px}#apr b{font-size:26px;font-weight:800;margin-right:4px}
 .how{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:none;min-height:44px;font-weight:500;margin:-6px 0 18px}
 #out{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:20px 12px}
@@ -115,7 +113,7 @@ footer{font-size:14px;color:var(--soft)}
 footer p+p{margin-top:8px}
 #msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:6px;font-size:15px;max-width:calc(100vw - 32px);z-index:5}
 @media(max-width:1080px){body.on .top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body.on #sum{grid-column:1/-1}}
-@media(max-width:860px){.tabs,.notes{grid-template-columns:minmax(0,1fr)}#malla .head{flex-wrap:wrap}#rel{flex-basis:100%;order:3}#grid{grid-auto-columns:132px;height:auto!important}.col{align-self:start}.c{min-height:64px}.all{min-height:40px}#nums{flex-wrap:wrap}.top,.set{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.tabs,.notes{grid-template-columns:minmax(0,1fr)}#malla .head{flex-wrap:wrap}#rel{flex-basis:100%;order:3}#grid{grid-auto-columns:132px;height:auto!important}.col{align-self:start}.c{min-height:64px}.all{min-height:40px}#nums{flex-wrap:wrap}.top{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){body.on .top{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}form button{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -141,7 +139,6 @@ footer p+p{margin-top:8px}
 <section class="band" id="plan2"><div class="head"><div><h2>Lo que te queda por cursar</h2><p id="rules"></p></div></div><p class="how">Arrastra una asignatura a otro semestre, o usa las flechas. <button class="btn" id="auto" hidden>Volver al orden automático</button></p>
 <div class="set">
 <label>Próximo semestre que inscribes<select id="st"></select></label>
-<label class="ck"><input type="checkbox" id="fast"><span>Adelantar asignaturas<small id="fh"></small><small id="fa"></small></span></label>
 </div><div id="out"></div></section>
 <section class="band" id="fin"><div class="head"><div><h2>Guarda tu proyección</h2><p>El PDF reúne tu malla, los créditos y las asignaturas de cada semestre.</p></div><div class="acts"><button id="pdf">Exportar PDF</button><button class="btn" id="copy">Copiar como texto</button></div></div>
 <div class="notes"><div id="notes"><p>* El curso se dicta siempre y cuando se cumpla con el mínimo de estudiantes para impartir el ramo.</p><p>** Proyección basada en el Plan de Estudios vigente a la fecha de elaboración. Podría sufrir modificaciones producto de cambios a la normativa, reglamentación institucional e implementación de nuevas asignaturas en Malla de Diseño, 2027.</p><p>*** ESTA PROYECCIÓN SUFRIRÁ MODIFICACIONES EN EL CASO DE QUE EL ESTUDIANTE REPRUEBE ALGUNA ASIGNATURA.</p><p>Artículo 6: para inscribir Taller de Título debes tener aprobadas todas las asignaturas hasta el cuarto año. Puede quedar pendiente como máximo una asignatura semestral de hasta 10 créditos, incluidos los créditos extradisciplinares de libre elección (CELE), que no sea Taller V, Taller Integrado o Lab Interdisciplinario, ni Seminario de Investigación. La Práctica Profesional y las demás asignaturas del 9° semestre deben estar aprobadas para presentar el Examen de Título.</p></div>
@@ -786,14 +783,20 @@ const PLANS=[
    'DILD' cubre todos los de libre elección; también puedes poner uno completo, como 'DIGR323'. */
 const AMBOS=['DIAH419', // Investigación cuantitativa y cualitativa
   'DIAH428','DITR422','DITR522', // Seminario de investigación
+  'DIAP514','DIGR515', // Práctica profesional (DIAP514 incluye DIAP514B)
+  'DIAM512B', // Propiedad intelectual e industrial
+  'DIS517B', // Ética profesional
+  'DIAN513B', // Administración de negocios y financiamiento
   'DILD','ING','CAPAC']; // extradisciplina UDD: libre elección, inglés y CAPAC100
+// Dictación adicional solo en ciertos semestres: agrega aquí el código y los semestres confirmados
+const EXTRA={DIAI424:['2027_1']}; // Evaluación y gestión de proyectos
 // Códigos que se pueden cursar por partes (2, 4, 6 u 8 créditos) y, divididos, adelantarse sin límite de semestres
 const DIVIDE=['DILD556'];
 // Artículo 6: la única pendiente permitida es semestral, de hasta 10 créditos y no es una de estas
 const chica=(c,q=c.k)=>q<=10&&c.d<=1&&!/^Taller (gráfico )?V$|^Taller( IV)? integrado|^Seminario de investigación/.test(c.n);
 /*ENGINE*/
 // Término: año*2 + (0 primer semestre, 1 segundo)
-const tCode=t=>`${t>>1}_${t%2+1}`, offered=(c,t)=>AMBOS.some(x=>c.c.startsWith(x))||(c.p+1)%2===t%2;
+const tCode=t=>`${t>>1}_${t%2+1}`, offered=(c,t)=>AMBOS.some(x=>c.c.startsWith(x))||EXTRA[c.c]?.includes(tCode(t))||(c.p+1)%2===t%2;
 // Partes en que se cursa lo pendiente de una asignatura divisible. En el 22B DILD556 va en el semestre 8, que sumaría 64
 // créditos: por defecto se divide en 8 y 8, en los semestres 7 y 8, para respetar el máximo de 60
 function parts(c,o){
@@ -811,6 +814,7 @@ function project(P,done,o){
   P.cs.forEach(ht);
   // Nivel actual: el que sigue al último semestre con al menos la mitad de sus asignaturas aprobadas
   let front=1;for(const p of new Set(P.cs.map(c=>c.p))){const g=P.cs.filter(c=>c.p===p);if(g.filter(c=>D.has(c.c)).length*2>=g.length)front=Math.max(front,p+1)}
+  const nivel=front;
   if((front+1)%2!==o.start%2)front++; // se parte del periodo que se dicta en el próximo semestre
   const run=(ord,flex)=>{
     const fin={},left={},at={},load={},why={};D.forEach(c=>fin[c]=o.start);I.forEach(c=>left[c.b]=(left[c.b]||0)+1);
@@ -825,7 +829,7 @@ function project(P,done,o){
         if(!offered(c,t))return `se dicta solo el ${c.p%2?1:2}° semestre`;
         if(c.p>low+P.ad&&!c.part&&!(c.co&&apto()))return `supera los ${P.ad} semestres de adelanto`+(DIVIDE.includes(c.b)?'. Divídela para adelantarla':'');
       };
-      const q=pend.filter(c=>!block(c)&&(w(c)?t>=w(c):o.fast||c.p<=front+t-o.start||flex&&AMBOS.some(x=>c.c.startsWith(x)))).sort((a,b)=>(w(b)>0)-(w(a)>0)||ord(a,b));
+      const q=pend.filter(c=>!block(c)&&(w(c)?t>=w(c):c.p<=front+t-o.start||flex&&!c.co&&AMBOS.some(x=>c.c.startsWith(x)))).sort((a,b)=>(w(b)>0)-(w(a)>0)||ord(a,b));
       for(const c of q){
         const ts=[...Array(span(c)).keys()].map(i=>t+i);
         if(ts.some(x=>(load[x]||0)+pc(c)>P.max))continue;
@@ -839,7 +843,11 @@ function project(P,done,o){
   // Se prefiere el orden de la malla; las alternativas solo se usan si acortan la carrera
   const A=(x,y)=>x.p-y.p||h[y.c]-h[x.c]||y.k-x.k,B=(x,y)=>h[y.c]-h[x.c]||x.p-y.p||y.k-x.k;
   const am=c=>+AMBOS.some(x=>c.c.startsWith(x)),C=(x,y)=>am(x)-am(y)||A(x,y); // lo que se dicta siempre puede esperar
-  return [run(A),run(C),run(B),run(A,true),run(C,true),run(B,true)].reduce((a,b)=>b.bad<a.bad||b.bad===a.bad&&b.end<a.end?b:a);
+  const best=[run(A),run(C),run(B),run(A,true),run(C,true),run(B,true)].reduce((a,b)=>b.bad<a.bad||b.bad===a.bad&&b.end<a.end?b:a);
+  // Prioridad al mostrar: primero lo más atrasado de la malla, luego más créditos, luego talleres y seminarios
+  const tipo=c=>/^Taller/.test(c.n)?0:/^Seminario/.test(c.n)?1:2,sem=c=>P.by[c.b].p;
+  best.cs=[...best.cs].sort((a,b)=>sem(a)-sem(b)||b.q-a.q||tipo(a)-tipo(b)||a.n.localeCompare(b.n,'es'));
+  return {...best,nivel};
 }
 /*END*/
 {
@@ -868,8 +876,7 @@ function grid(){
   $('grid').innerHTML=[...Array(n)].map((_,i)=>{const g=P.cs.filter(c=>c.p===i+1);
     return `<div class="col"><h3>Semestre ${i+1} <small>${g.reduce((s,c)=>s+c.k,0)} cr.</small></h3><button class="all" data-p="${i+1}"></button>${g.map(c=>`<button class="c" id="c-${c.c}" data-c="${c.c}"><b>${esc(c.n)}</b><span><em></em> · ${c.k} cr.</span></button>`).join('')}</div>`}).join('');
   $('sc').scrollLeft=0;
-  $('rules').textContent=`El plan de estudios permite mínimo ${P.min} y máximo ${P.max} créditos por semestre. Las asignaturas se dictan exclusivamente en el 1° semestre o en el 2° semestre, con algunas excepciones. Si mueves una asignatura, el resto se reordena.`;
-  $('fh').textContent=`Si un semestre queda con menos de ${P.max} créditos, se completa con asignaturas de semestres posteriores de tu malla (hasta ${P.ad} semestres más adelante) cuyos prerrequisitos ya tengas aprobados.`;
+  $('rules').textContent=`El plan de estudios permite mínimo ${P.min} y máximo ${P.max} créditos por semestre. Las asignaturas se dictan exclusivamente en el 1° semestre o en el 2° semestre, con algunas excepciones. Si mueves una asignatura, el resto se reordena. En cada semestre aparece primero lo más atrasado de tu malla y luego lo que tiene más créditos.`;
 }
 function reqText(c){return /^Taller de título/.test(c.n)?'Requiere todo aprobado hasta 4° año (Artículo 6)':!c.r.length?'Sin prerrequisitos':c.r.length>6?`Requiere ${c.r.length} asignaturas anteriores`:'Requiere '+c.r.map(x=>P.by[x].n).join(', ')}
 const when=c=>[...new Set(R.cs.filter(x=>x.b===c.c).map(x=>R.at[x.c]))].sort().map(tCode).join(' y ');
@@ -890,8 +897,7 @@ function draw(){
   $('inc').innerHTML=bad.length?`<div class="alert"><span>${bad.length===1?`Marcaste ${esc(bad[0].n)}`:`Marcaste ${bad.length} asignaturas`} sin ${miss.size===1?`su prerrequisito ${esc(P.by[[...miss][0]].n)}`:`${miss.size} de sus prerrequisitos`}.</span><button class="btn" id="fix">Marcar también ${miss.size===1?'el prerrequisito':'los prerrequisitos'}</button></div>`:'';
   $('undo').disabled=!hist.length;$('clr').disabled=!ap.length;
   $('st').innerHTML=[...Array(9)].map((_,i)=>{const t=dy-1+i;return `<option value="${t}"${t===S.start?' selected':''}>${tCode(t)}</option>`}).join('');
-  const F=S.fast||!left?R:project(P,S.done,{...S,fast:true});$('fa').innerHTML=F.end<R.end?`<b>Si la activas, terminarías en ${tCode(F.end)} en vez de ${tCode(R.end)}.</b>`:'';
-  $('fast').checked=S.fast;$('auto').hidden=!Object.keys(S.wish).length;
+  $('auto').hidden=!Object.keys(S.wish).length;
   const foc=document.activeElement?.id;
   let h='';
   if(left)for(let t=S.start;t<=R.end+2;t++){
@@ -900,7 +906,7 @@ function draw(){
     +co.map(c=>`<li><b>${esc(c.n)}</b><small>Asignatura anual, continúa. ${c.q/c.d} créditos este semestre</small></li>`).join('')
     +cs.map(c=>{const w=S.wish[c.c]>=S.start?S.wish[c.c]:0,tt=/^Taller de título/.test(c.n);
       const T=c.k-(S.ext[c.b]||0),V=DIVIDE.includes(c.b)?[...new Set([2,4,6,8,c.q,T])].filter(v=>v<=T).sort((a,b)=>a-b):[];
-      return `<li class="k" data-k="${c.c}"><i class="grip" aria-hidden="true"></i><b>${esc(c.n)}</b><small>${c.b}, ${c.d>1?`anual, ${cr(c.q)} en total`:cr(c.q)}${c.d<1?', medio semestre':''}${c.part?', '+c.part:''}. ${esc(reqText(c))}</small>${tt?'<small>Para rendir el Examen de Título debes tener aprobadas la Práctica Profesional y las demás asignaturas del 9° semestre.</small>':''}${R.why[c.c]?`<span class="low">No cabe en ${tCode(w)}: ${esc(R.why[c.c])}.</span>`:''}<span class="ctl">${[['l',-1,'‹','anterior'],['g',1,'›','siguiente']].map(([i,s,ch,w])=>`<button class="ar" id="${i}-${c.c}" data-m="${c.c}" data-s="${s}" aria-label="Mover ${esc(c.n)}${c.part?', '+c.part:''} a un semestre ${w}">${ch}</button>`).join('')}${V.length>1?`<select id="d-${c.c}" data-d="${c.c}" aria-label="Créditos que cursas en ${tCode(t)}">${V.map(v=>`<option value="${v}"${v===c.q?' selected':''}>${v===T?`Todo (${v})`:`${v} cr.`}</option>`).join('')}</select>`:''}</span></li>`}).join('')
+      return `<li class="k" data-k="${c.c}"><i class="grip" aria-hidden="true"></i><b>${esc(c.n)}</b><small>${c.b}, ${c.d>1?`anual, ${cr(c.q)} en total`:cr(c.q)}${c.d<1?', medio semestre':''}${c.part?', '+c.part:''}. ${esc(reqText(c))}</small>${P.by[c.b].p<R.nivel?`<span class="low">Pendiente del semestre ${P.by[c.b].p}</span>`:''}${tt?'<small>Para rendir el Examen de Título debes tener aprobadas la Práctica Profesional y las demás asignaturas del 9° semestre.</small>':''}${R.why[c.c]?`<span class="low">No cabe en ${tCode(w)}: ${esc(R.why[c.c])}.</span>`:''}<span class="ctl">${[['l',-1,'‹','anterior'],['g',1,'›','siguiente']].map(([i,s,ch,w])=>`<button class="ar" id="${i}-${c.c}" data-m="${c.c}" data-s="${s}" aria-label="Mover ${esc(c.n)}${c.part?', '+c.part:''} a un semestre ${w}">${ch}</button>`).join('')}${V.length>1?`<select id="d-${c.c}" data-d="${c.c}" aria-label="Créditos que cursas en ${tCode(t)}">${V.map(v=>`<option value="${v}"${v===c.q?' selected':''}>${v===T?`Todo (${v})`:`${v} cr.`}</option>`).join('')}</select>`:''}</span></li>`}).join('')
     +'</ul></article>';
   }
   $('out').innerHTML=h||'<p>No te quedan asignaturas pendientes.</p>';fit();
@@ -921,9 +927,9 @@ function act(f){hist.push(JSON.stringify({done:S.done,wish:S.wish,ext:S.ext,spli
 function show(on){document.body.classList.toggle('on',on);$('app').hidden=$('sum').hidden=$('ent').hidden=$('wipe').hidden=!on;$('pre').hidden=$('go').hidden=on}
 function open(num,plan,given){
   const old=S;P=PLANS.find(p=>p.id===plan);
-  const base={num,done:[],wish:{},ext:{},split:{},start:dy,fast:false},sv=given||db.get(`malla:${num}:${plan}`);
+  const base={num,done:[],wish:{},ext:{},split:{},start:dy},sv=given||db.get(`malla:${num}:${plan}`);
   S={...base,...sv};hist=[];
-  if(!sv&&old&&old.num===num){S={...S,start:old.start,fast:old.fast,done:old.done.filter(c=>P.by[c])};if(S.done.length)say(`Se mantuvieron ${S.done.length} asignaturas con el mismo código.`)}
+  if(!sv&&old&&old.num===num){S={...S,start:old.start,done:old.done.filter(c=>P.by[c])};if(S.done.length)say(`Se mantuvieron ${S.done.length} asignaturas con el mismo código.`)}
   S.done=S.done.filter(c=>P.by[c]);if(S.start<dy-1)S.start=dy;
   $('num').value=num;$('pl').value=plan;grid();show(true);save();
 }
@@ -955,7 +961,6 @@ $('undo').onclick=()=>{if(hist.length){Object.assign(S,JSON.parse(hist.pop()));s
 $('clr').onclick=()=>{act(()=>{S.done=[];S.wish={};S.ext={};S.split={}});say('Marcas borradas. Puedes deshacer.')};
 $('st').onchange=e=>{S.start=+e.target.value;save()};
 $('auto').onclick=()=>{act(()=>S.wish={});say('Se quitaron tus movimientos. Puedes deshacer.')};
-$('fast').onchange=e=>{S.fast=e.target.checked;save()};
 $('tx').addEventListener('change',e=>{const c=P.by[e.target.dataset.x];if(c)act(()=>{const v=Math.max(0,Math.min(c.k,Math.round(+e.target.value)||0));S.done=S.done.filter(x=>x!==c.c);S.ext={...S.ext};delete S.ext[c.c];if(v>=c.k)S.done.push(c.c);else if(v)S.ext[c.c]=v})});
 // Mueve una asignatura solo si cabe en ese semestre; si no, explica por qué
 const tryAt=(c,t)=>{const r=project(P,S.done,{...S,wish:{...S.wish,[c]:t}});return r.at[c]===t?'':r.why[c]||'no cabe en ese semestre'};
