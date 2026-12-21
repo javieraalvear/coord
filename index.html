@@ -3,10 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Proyección de malla Diseño</title>
 <meta name="claude:search" content="Planificador de malla académica para estudiantes de Diseño. Se ingresa número de alumno y plan de estudios, se marcan las asignaturas aprobadas y la página calcula en qué semestre corresponde cursar cada pendiente según prerrequisitos y tope de créditos. Malla en columnas, azul para lo aprobado y un color por semestre futuro, con tablas de créditos y resumen en PDF. También: avance curricular, simulador de egreso.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#11131f);--ink:light-dark(#14162b,#f0f1fa);--soft:light-dark(#5a5d75,#a9adc6);--line:light-dark(#c9cbdb,#3b3f5c);--band:light-dark(#2438d6,#1b2a9e);--ok:light-dark(#2438d6,#4458ee);--next:light-dark(#ffc4da,#ff9fc3);--nextink:#3a0820;--tint:light-dark(#f1f2fb,#1a1d2f);--warn:light-dark(#a3123f,#ff9fc3)}
-.s0{--s:#ffc4da}.s1{--s:#c9ef9b}.s2{--s:#8fe3d4}.s3{--s:#ffcf87}.s4{--s:#f1b5f7}.s5{--s:#a6daff}.s6{--s:#cfc3ff}.s7{--s:#fff07a}.s8{--s:#d9dae4}.s9{--s:#ffb5a3}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11131f);--ink:light-dark(#14162b,#f0f1fa);--soft:light-dark(#5a5d75,#a9adc6);--line:light-dark(#c9cbdb,#3b3f5c);--band:light-dark(#2438d6,#1b2a9e);--ok:light-dark(#e4e5eb,#2a2d3c);--okink:light-dark(#5c5f71,#a3a7bb);--next:light-dark(#ffc4da,#ff9fc3);--nextink:#3a0820;--tint:light-dark(#f1f2fb,#1a1d2f);--warn:light-dark(#a3123f,#ff9fc3)}
+.s0{--s:#ffc4da}.s1{--s:#c9ef9b}.s2{--s:#8fe3d4}.s3{--s:#ffcf87}.s4{--s:#f1b5f7}.s5{--s:#a6daff}.s6{--s:#cfc3ff}.s7{--s:#fff07a}.s8{--s:#e6c6a8}.s9{--s:#ffb5a3}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -54,10 +54,13 @@ form button{height:50px;border:0;border-radius:6px;background:#ffc4da;color:#3a0
 .col{display:flex;flex-direction:column;gap:4px}
 .col h3{font-size:clamp(12px,.98vw,14px);letter-spacing:-.01em;margin:0;line-height:1.2;white-space:nowrap}
 .col small{font-size:.86em;font-weight:400;color:var(--soft)}
+.duo{grid-column:span 2;display:flex;flex-direction:column;gap:4px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.two.rest{flex:1 1 auto}
+.duo>.c{flex:0 0 auto;min-height:62px}span.all{background:none}
 .all{min-height:24px;border:0;background:var(--tint);border-radius:4px;font-size:12px;font-weight:500;padding:0 4px}
 .c{flex:1 1 auto;max-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:1px;padding:3px 7px;text-align:left;border:0;border-radius:4px;background:var(--s,var(--tint));color:#14162b;font-size:inherit;line-height:1.16;hyphens:auto;overflow-wrap:break-word}
 .c b{font-weight:500}.c em{font-style:normal;font-weight:800}
-.c[aria-pressed=true]{background:var(--ok);color:#fff}
+.c[aria-pressed=true]{background:var(--ok);color:var(--okink)}
+.ins{color:var(--soft);font-style:italic}header .ins,#fin .head .ins{color:#d5daff}
 .c.req{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .c.dep{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--soft)}
 #rel{min-height:2.7em;font-size:14px;line-height:1.35;max-width:none;flex:1;color:var(--soft)}
@@ -66,28 +69,34 @@ form button{height:50px;border:0;border-radius:6px;background:#ffc4da;color:#3a0
 .set{max-width:320px;margin:6px 0 22px;align-items:start}
 .set select,.t select{height:44px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);padding:0 8px;font-size:16px;width:100%}
 .hint{display:block;font-size:13px;font-weight:400;color:var(--soft)}
-#apr{margin:-4px 0 10px}#apr b{font-size:26px;font-weight:800;margin-right:4px}
-.how{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:none;min-height:44px;font-weight:500;margin:-6px 0 18px}
+#apr{margin:12px 0 0}#apr b{font-size:26px;font-weight:800;margin-right:4px}
+.how{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:none;min-height:44px;margin:-6px 0 18px}
 #out{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:20px 12px}
+.seg{grid-column:span var(--n);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:12px}
+.t{grid-column:var(--c);grid-row:1/calc(var(--r) + 1);display:grid;grid-template-rows:subgrid}.fin{grid-row:var(--r)}
+.an2{grid-column:var(--c)/span 2;grid-row:var(--r);z-index:1}.band2{position:absolute;inset:0 0 auto;height:6px;border-radius:6px 6px 0 0}
+.co{display:none}
+.ac{font-size:16px;margin:12px 0 4px}.pts{list-style:disc;padding-left:20px}.pts li+li{margin-top:2px}
+@media(max-width:560px){#out,.seg{grid-template-columns:minmax(0,1fr)}.seg{grid-column:auto;grid-template-rows:none!important;row-gap:14px}.t,.an2{grid-column:1;grid-row:auto}.t{display:block;order:calc(var(--c)*2)}.an2{order:calc(var(--c)*2 + 1)}.co{display:block;padding:6px 12px 0}}
 .t{border-radius:6px;padding-bottom:8px;outline:2px solid transparent;outline-offset:3px}
 .th{background:var(--s);color:#14162b;border-radius:6px;padding:8px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .t h3{font-size:22px;line-height:1.1;margin:0;font-weight:800}
 .t p{font-size:14px}.t>.low{padding:6px 12px 0}
-.t .low{color:var(--warn);font-weight:500;font-size:13px;display:block}
+.t .low,.an2 .low{color:var(--warn);font-weight:500;font-size:13px;display:block}
 .ex .th{background:none;border:1.5px dashed var(--soft);color:var(--ink)}
 ul{list-style:none;margin:0;padding:0}
-.t li{position:relative;background:var(--bg);border-radius:6px;padding:9px 12px;margin-top:6px;font-size:15px;line-height:1.3}
-.t li b{font-weight:700;display:block}
-.t li small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
-.k{cursor:grab;user-select:none;-webkit-user-select:none}.t .k b{padding-right:26px}
+.t li,.an2{position:relative;background:var(--bg);border-radius:6px;padding:9px 12px;margin-top:6px;font-size:15px;line-height:1.3}
+.k b{font-weight:700;display:block}
+.k small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.k{cursor:grab;user-select:none;-webkit-user-select:none}.k b{padding-right:26px}
 .grip{position:absolute;right:0;top:0;width:40px;height:40px;touch-action:none;background:radial-gradient(circle,var(--soft) 1.6px,transparent 2px) center/6px 6px content-box;padding:11px 14px;opacity:.8}
 .ctl{display:flex;gap:6px;margin-top:7px}
 .ar{width:44px;height:36px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-size:20px;line-height:1;font-weight:700}
-.t select{height:36px;flex:1;font-size:14px;padding:0 6px}
+.k select{height:36px;flex:1;font-size:14px;padding:0 6px}
 .drag{opacity:.35}.dragging,.dragging *{cursor:grabbing!important}
 .t.no{opacity:.4}.t.in{outline-color:var(--ink)}.t.no.in{outline-color:var(--warn);opacity:.7}
 .ghost{position:fixed;left:0;top:0;z-index:6;width:238px;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:6px;padding:9px 12px;font-size:15px;line-height:1.3}.ghost b,.ghost span{display:block}.ghost span{font-size:13px}
-@media(pointer:coarse){.t select,.ar{height:44px;font-size:16px}.ar{width:52px}}
+@media(pointer:coarse){.k select,.ar{height:44px;font-size:16px}.ar{width:52px}}
 body.on header{padding-block:14px;padding-inline:max(16px,1.6vw)}
 body.on .top{grid-template-columns:auto minmax(280px,1fr) auto;gap:12px 36px}
 body.on .top>div:first-child{display:contents}
@@ -120,7 +129,7 @@ footer p+p{margin-top:8px}
 </style></head><body>
 <header class="band"><div class="top">
 <div><div><h1>Proyección de malla</h1>
-<p>Marca lo que ya aprobaste y revisa en qué semestre te corresponde cada asignatura pendiente.</p><p id="ent" hidden></p></div>
+<p class="ins">Marca lo que ya aprobaste y revisa en qué semestre te corresponde cada asignatura pendiente.</p><p id="ent" hidden></p></div>
 <form id="f" novalidate>
 <label>Número de alumno<input id="num" inputmode="numeric" autocomplete="off" maxlength="14"></label>
 <label>Plan de estudios<select id="pl"></select></label>
@@ -134,13 +143,13 @@ footer p+p{margin-top:8px}
 <section class="band" id="malla"><div class="head"><h2>Tu malla curricular</h2><p id="rel"></p>
 <div class="acts"><button class="btn" id="undo">Deshacer</button><button class="btn" id="clr">Borrar marcas</button></div></div>
 <div class="scroll" id="sc"><div id="grid"></div></div><div id="inc"></div></section>
-<section class="band"><div class="tabs"><div><h2>Créditos por semestre</h2><p id="apr"></p><table><thead><tr><th>Semestre<th>Créditos<th>Estado</thead><tbody id="tc"></tbody></table></div>
-<div id="xd"><h2>Créditos de extradisciplina</h2><table><thead><tr><th>Código<th>Aprobados<th>Exigidos<th>Estado</thead><tbody id="tx"></tbody></table><p class="hint" style="margin-top:8px">Escribe cuántos créditos llevas aprobados en cada código.</p></div></div></section>
-<section class="band" id="plan2"><div class="head"><div><h2>Lo que te queda por cursar</h2><p id="rules"></p></div></div><p class="how">Arrastra una asignatura a otro semestre, o usa las flechas. <button class="btn" id="auto" hidden>Volver al orden automático</button></p>
+<section class="band"><div class="tabs"><div><h2>Créditos por semestre</h2><table><thead><tr><th>Semestre<th>Créditos<th>Estado</thead><tbody id="tc"></tbody></table><p id="apr"></p></div>
+<div id="xd"><h2>Créditos de extradisciplina</h2><table><thead><tr><th>Código<th>Aprobados<th>Exigidos<th>Estado</thead><tbody id="tx"></tbody></table><p class="hint ins" style="margin-top:8px">Escribe cuántos créditos llevas aprobados en cada código.</p></div></div></section>
+<section class="band" id="plan2"><div class="head"><div><h2>Lo que te queda por cursar</h2><h3 class="ac">A considerar:</h3><ul class="pts"><li id="rules"></li><li>Las asignaturas se dictan exclusivamente en el 1° semestre o en el 2° semestre, con algunas excepciones.</li></ul></div></div><p class="how"><span class="ins">Arrastra una asignatura a otro semestre, o usa las flechas. Si mueves una asignatura, el resto se reordena.</span> <button class="btn" id="auto" hidden>Volver al orden automático</button></p>
 <div class="set">
 <label>Próximo semestre que inscribes<select id="st"></select></label>
 </div><div id="out"></div></section>
-<section class="band" id="fin"><div class="head"><div><h2>Guarda tu proyección</h2><p>El PDF reúne tu malla, los créditos y las asignaturas de cada semestre.</p></div><div class="acts"><button id="pdf">Exportar PDF</button><button class="btn" id="copy">Copiar como texto</button></div></div>
+<section class="band" id="fin"><div class="head"><div><h2>Guarda tu proyección</h2><p class="ins">El PDF reúne tu malla, los créditos y las asignaturas de cada semestre.</p></div><div class="acts"><button id="pdf">Exportar PDF</button><button class="btn" id="copy">Copiar como texto</button></div></div>
 <div class="notes"><div id="notes"><p>* El curso se dicta siempre y cuando se cumpla con el mínimo de estudiantes para impartir el ramo.</p><p>** Proyección basada en el Plan de Estudios vigente a la fecha de elaboración. Podría sufrir modificaciones producto de cambios a la normativa, reglamentación institucional e implementación de nuevas asignaturas en Malla de Diseño, 2027.</p><p>*** ESTA PROYECCIÓN SUFRIRÁ MODIFICACIONES EN EL CASO DE QUE EL ESTUDIANTE REPRUEBE ALGUNA ASIGNATURA.</p><p>Artículo 6: para inscribir Taller de Título debes tener aprobadas todas las asignaturas hasta el cuarto año. Puede quedar pendiente como máximo una asignatura semestral de hasta 10 créditos, incluidos los créditos extradisciplinares de libre elección (CELE), que no sea Taller V, Taller Integrado o Lab Interdisciplinario, ni Seminario de Investigación. La Práctica Profesional y las demás asignaturas del 9° semestre deben estar aprobadas para presentar el Examen de Título.</p></div>
 <div class="sig"><b>Javiera Alvear Soto</b>Coordinadora Diseño Gráfico<br>Facultad de Diseño<br>Universidad del Desarrollo</div></div></section>
 </main>
@@ -871,19 +880,26 @@ function mini(){
   $('mini').innerHTML=[...Array(n)].map((_,i)=>'<div>'+p.cs.filter(c=>c.p===i+1).map(c=>`<i class="${/^Taller/.test(c.n)?'tal':''}" style="height:${12+Math.min(c.k,30)*1.5}px"></i>`).join('')+'</div>').join('');
   $('cap').textContent=`Plan ${p.id}: ${p.cs.length} asignaturas y ${p.tot} créditos en ${n} semestres. En rosado, los talleres.`;
 }
+const anual=c=>c.d>1,semMax=P=>Math.max(...P.cs.map(c=>c.p+Math.ceil(dur(c))-1));
+const semCr=i=>P.cs.reduce((s,c)=>s+(c.p<=i&&i<c.p+dur(c)?c.k/dur(c):0),0); // las anuales reparten sus créditos en dos semestres
 function grid(){
-  const n=Math.max(...P.cs.map(c=>c.p));
-  $('grid').innerHTML=[...Array(n)].map((_,i)=>{const g=P.cs.filter(c=>c.p===i+1);
-    return `<div class="col"><h3>Semestre ${i+1} <small>${g.reduce((s,c)=>s+c.k,0)} cr.</small></h3><button class="all" data-p="${i+1}"></button>${g.map(c=>`<button class="c" id="c-${c.c}" data-c="${c.c}"><b>${esc(c.n)}</b><span><em></em> · ${c.k} cr.</span></button>`).join('')}</div>`}).join('');
+  const n=semMax(P),cell=c=>`<button class="c${anual(c)?' an':''}" id="c-${c.c}" data-c="${c.c}"><b>${esc(c.n)}</b><span><em></em> · ${c.k} cr.${anual(c)?' · anual':''}</span></button>`;
+  const head=i=>`<h3>Semestre ${i} <small>${semCr(i)} cr.</small></h3>${P.cs.some(c=>c.p===i)?`<button class="all" data-p="${i}"></button>`:'<span class="all"></span>'}`,body=i=>P.cs.filter(c=>c.p===i&&!anual(c)).map(cell).join('');
+  let h='';
+  for(let i=1;i<=n;i++){const a=P.cs.filter(c=>c.p===i&&anual(c));
+    if(a.length){h+=`<div class="duo"><div class="two"><div class="col">${head(i)}</div><div class="col">${head(i+1)}</div></div>${a.map(cell).join('')}<div class="two rest"><div class="col">${body(i)}</div><div class="col">${body(i+1)}</div></div></div>`;i++}
+    else h+=`<div class="col">${head(i)}${body(i)}</div>`}
+  $('grid').innerHTML=h;
   $('sc').scrollLeft=0;
-  $('rules').textContent=`El plan de estudios permite mínimo ${P.min} y máximo ${P.max} créditos por semestre. Las asignaturas se dictan exclusivamente en el 1° semestre o en el 2° semestre, con algunas excepciones. Si mueves una asignatura, el resto se reordena. En cada semestre aparece primero lo más atrasado de tu malla y luego lo que tiene más créditos.`;
+  $('rules').textContent=`El plan de estudios permite mínimo ${P.min} y máximo ${P.max} créditos por semestre.`;
 }
 function reqText(c){return /^Taller de título/.test(c.n)?'Requiere todo aprobado hasta 4° año (Artículo 6)':!c.r.length?'Sin prerrequisitos':c.r.length>6?`Requiere ${c.r.length} asignaturas anteriores`:'Requiere '+c.r.map(x=>P.by[x].n).join(', ')}
-const when=c=>[...new Set(R.cs.filter(x=>x.b===c.c).map(x=>R.at[x.c]))].sort().map(tCode).join(' y ');
+const COL=['#ffc4da','#c9ef9b','#8fe3d4','#ffcf87','#f1b5f7','#a6daff','#cfc3ff','#fff07a','#e6c6a8','#ffb5a3'],half=t=>`linear-gradient(90deg,${COL[sc(t)]} 50%,${COL[sc(t+1)]} 50%)`;
+const when=c=>[...new Set(R.cs.filter(x=>x.b===c.c).flatMap(x=>Array.from({length:Math.ceil(dur(x))},(_,i)=>R.at[x.c]+i)))].sort().map(tCode).join(' y ');
 function draw(){
   const D=new Set(S.done);R=project(P,S.done,S);
-  for(const c of P.cs){const e=$('c-'+c.c),ok=D.has(c.c);e.setAttribute('aria-pressed',ok);e.className='c'+(ok?'':' s'+sc(R.at[c.c]));e.querySelector('em').textContent=ok?'✓':when(c)}
-  document.querySelectorAll('.all').forEach(b=>b.textContent=P.cs.filter(c=>c.p==b.dataset.p).every(c=>D.has(c.c))?'Desmarcar todo':'Marcar todo');
+  for(const c of P.cs){const e=$('c-'+c.c),ok=D.has(c.c);e.setAttribute('aria-pressed',ok);e.className='c'+(anual(c)?' an':'')+(ok?'':' s'+sc(R.at[c.c]));if(anual(c))e.style.background=ok?'':half(R.at[c.c]);e.querySelector('em').textContent=ok?'✓':when(c)}
+  document.querySelectorAll('button.all').forEach(b=>b.textContent=P.cs.filter(c=>c.p==b.dataset.p).every(c=>D.has(c.c))?'Desmarcar todo':'Marcar todo');
   const ap=P.cs.filter(c=>D.has(c.c)),k=P.cs.reduce((s,c)=>s+got(c),0),E=entry(),left=P.cs.length-ap.length;
   $('ent').textContent=`Ingresaste a la carrera el ${E.y}.`+(E.bad?` Tu plan es de ${E.p}: revisa que sea el correcto.`:'');
   $('nums').innerHTML=[[left?tCode(R.end):'Listo',left?'semestre de término':'plan completo'],[left,'asignaturas pendientes'],[R.end-S.start+1,'semestres por delante']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
@@ -900,14 +916,17 @@ function draw(){
   $('auto').hidden=!Object.keys(S.wish).length;
   const foc=document.activeElement?.id;
   let h='';
-  if(left)for(let t=S.start;t<=R.end+2;t++){
-    const L=R.load[t]||0,cs=R.cs.filter(c=>R.at[c.c]===t),co=R.cs.filter(c=>c.d>1&&R.at[c.c]<t&&t<R.at[c.c]+c.d),ex=t>R.end;
-    h+=`<article class="t s${sc(t)}${ex?' ex':''}" data-t="${t}"><div class="th"><h3>${tCode(t)}</h3><p>${ex?'Sin asignaturas':`${L} de ${cr(P.max)}`}</p></div>${!ex&&L<P.min?`<p class="low">Bajo el mínimo de ${P.min}. Consulta a tu coordinadora.</p>`:''}<ul>`
-    +co.map(c=>`<li><b>${esc(c.n)}</b><small>Asignatura anual, continúa. ${c.q/c.d} créditos este semestre</small></li>`).join('')
-    +cs.map(c=>{const w=S.wish[c.c]>=S.start?S.wish[c.c]:0,tt=/^Taller de título/.test(c.n);
-      const T=c.k-(S.ext[c.b]||0),V=DIVIDE.includes(c.b)?[...new Set([2,4,6,8,c.q,T])].filter(v=>v<=T).sort((a,b)=>a-b):[];
-      return `<li class="k" data-k="${c.c}"><i class="grip" aria-hidden="true"></i><b>${esc(c.n)}</b><small>${c.b}, ${c.d>1?`anual, ${cr(c.q)} en total`:cr(c.q)}${c.d<1?', medio semestre':''}${c.part?', '+c.part:''}. ${esc(reqText(c))}</small>${P.by[c.b].p<R.nivel?`<span class="low">Pendiente del semestre ${P.by[c.b].p}</span>`:''}${tt?'<small>Para rendir el Examen de Título debes tener aprobadas la Práctica Profesional y las demás asignaturas del 9° semestre.</small>':''}${R.why[c.c]?`<span class="low">No cabe en ${tCode(w)}: ${esc(R.why[c.c])}.</span>`:''}<span class="ctl">${[['l',-1,'‹','anterior'],['g',1,'›','siguiente']].map(([i,s,ch,w])=>`<button class="ar" id="${i}-${c.c}" data-m="${c.c}" data-s="${s}" aria-label="Mover ${esc(c.n)}${c.part?', '+c.part:''} a un semestre ${w}">${ch}</button>`).join('')}${V.length>1?`<select id="d-${c.c}" data-d="${c.c}" aria-label="Créditos que cursas en ${tCode(t)}">${V.map(v=>`<option value="${v}"${v===c.q?' selected':''}>${v===T?`Todo (${v})`:`${v} cr.`}</option>`).join('')}</select>`:''}</span></li>`}).join('')
-    +'</ul></article>';
+  const card=c=>{const w=S.wish[c.c]>=S.start?S.wish[c.c]:0,t=R.at[c.c],tt=/^Taller de título/.test(c.n),T=c.k-(S.ext[c.b]||0),V=DIVIDE.includes(c.b)?[...new Set([2,4,6,8,c.q,T])].filter(v=>v<=T).sort((a,b)=>a-b):[];
+    return `<b>${esc(c.n)}</b><small>${c.b}, ${anual(c)?`anual: ${cr(c.q)}, ${c.q/c.d} en ${tCode(t)} y ${c.q/c.d} en ${tCode(t+1)}`:cr(c.q)}${c.d<1?', medio semestre':''}${c.part?', '+c.part:''}. ${esc(reqText(c))}</small>${P.by[c.b].p<R.nivel?`<span class="low">Pendiente del semestre ${P.by[c.b].p}</span>`:''}${tt?'<small>Para rendir el Examen de Título debes tener aprobadas la Práctica Profesional y las demás asignaturas del 9° semestre.</small>':''}${R.why[c.c]?`<span class="low">No cabe en ${tCode(w)}: ${esc(R.why[c.c])}.</span>`:''}<span class="ctl">${[['l',-1,'‹','anterior'],['g',1,'›','siguiente']].map(([i,s,ch,w])=>`<button class="ar" id="${i}-${c.c}" data-m="${c.c}" data-s="${s}" aria-label="Mover ${esc(c.n)}${c.part?', '+c.part:''} a un semestre ${w}">${ch}</button>`).join('')}${V.length>1?`<select id="d-${c.c}" data-d="${c.c}" aria-label="Créditos que cursas en ${tCode(t)}">${V.map(v=>`<option value="${v}"${v===c.q?' selected':''}>${v===T?`Todo (${v})`:`${v} cr.`}</option>`).join('')}</select>`:''}</span>`};
+  const li=c=>`<li class="k" data-k="${c.c}"><i class="grip" aria-hidden="true"></i>${card(c)}</li>`,AN=R.cs.filter(anual);
+  // Los semestres unidos por una asignatura anual van en un mismo bloque, con la anual dibujada a lo ancho de los dos
+  if(left)for(let t=S.start;t<=R.end+2;){
+    let z=t;while(AN.some(c=>R.at[c.c]<=z&&z<R.at[c.c]+c.d-1))z++;
+    const an=AN.filter(c=>R.at[c.c]>=t&&R.at[c.c]<=z),n=z-t+1,last=an.length+3,lim=Math.min(...an.map(c=>c.p));
+    h+=`<div class="seg" style="--n:${n};grid-template-rows:repeat(${last-1},auto) 1fr">`;
+    for(let x=t;x<=z;x++){const L=R.load[x]||0,ex=x>R.end,cs=R.cs.filter(c=>R.at[c.c]===x&&!anual(c)),pre=cs.filter(c=>P.by[c.b].p<lim&&an.length),co=an.filter(c=>R.at[c.c]===x-1);
+      h+=`<article class="t s${sc(x)}${ex?' ex':''}" data-t="${x}" style="--c:${x-t+1};--r:${last}"><div><div class="th"><h3>${tCode(x)}</h3><p>${ex?'Sin asignaturas':`${L} de ${cr(P.max)}`}</p></div>${!ex&&L<P.min?`<p class="low">Bajo el mínimo de ${P.min}. Consulta a tu coordinadora.</p>`:''}${co.length?`<p class="co">Continúa: ${co.map(c=>esc(c.n)).join(' y ')}.</p>`:''}</div><ul>${pre.map(li).join('')}</ul><ul class="fin">${cs.filter(c=>!pre.includes(c)).map(li).join('')}</ul></article>`}
+    h+=an.map((c,i)=>`<div class="k an2" data-k="${c.c}" style="--c:${R.at[c.c]-t+1};--r:${i+3}"><i class="band2" style="background:${half(R.at[c.c])}"></i><i class="grip" aria-hidden="true"></i>${card(c)}</div>`).join('')+'</div>';t=z+1;
   }
   $('out').innerHTML=h||'<p>No te quedan asignaturas pendientes.</p>';fit();
   if(/^[lgd]-/.test(foc||''))$(foc)?.focus({preventScroll:true});
@@ -948,10 +967,10 @@ $('grid').addEventListener('click',e=>{
   if(c)act(()=>S.done=S.done.includes(c)?S.done.filter(x=>x!==c):[...S.done,c]);
   if(p){const g=P.cs.filter(x=>x.p==p).map(x=>x.c),all=g.every(x=>S.done.includes(x));act(()=>S.done=all?S.done.filter(x=>!g.includes(x)):[...new Set([...S.done,...g])])}
 });
-const relIdle='Toca una asignatura para marcarla como aprobada; si la cursas ahora y esperas aprobarla, márcala también. En azul, lo aprobado. Cada color es un semestre futuro.';$('rel').textContent=relIdle;
+const relIdle='Toca una asignatura para marcarla como aprobada; si la cursas ahora y esperas aprobarla, márcala también. En gris, lo aprobado. Cada color es un semestre futuro.';$('rel').textContent=relIdle;$('rel').className='ins';
 function rel(e){
   const b=e.target.closest?.('.c');document.querySelectorAll('.req,.dep').forEach(x=>x.classList.remove('req','dep'));
-  if(!b){$('rel').textContent=relIdle;return}const c=P.by[b.dataset.c],d=P.cs.filter(x=>x.r.includes(c.c)),near=d.filter(x=>x.r.length<=6);
+  $('rel').classList.toggle('ins',!b);if(!b){$('rel').textContent=relIdle;return}const c=P.by[b.dataset.c],d=P.cs.filter(x=>x.r.includes(c.c)),near=d.filter(x=>x.r.length<=6);
   c.r.forEach(x=>$('c-'+x).classList.add('req'));near.forEach(x=>$('c-'+x.c).classList.add('dep'));
   $('rel').textContent=`${c.c} ${c.n}. ${reqText(c)}. ${near.length?'Abre '+near.map(x=>x.n).join(', ')+'.':''}`;
 }
@@ -985,13 +1004,13 @@ $('out').addEventListener('click',e=>{const b=e.target.closest('.ar');if(!b)retu
   say(`${x.n} no se puede ${s<0?'adelantar':'atrasar'} más${why}.`)});
 // Arrastrar: con el mouse desde cualquier parte de la tarjeta, con el dedo desde el asa
 let dr=null;
-const over=()=>{const a=document.elementFromPoint(dr.x,dr.y)?.closest('.t');if(a===dr.col)return;dr.col?.classList.remove('in');dr.col=a;a?.classList.add('in');
+const over=()=>{const a=document.elementsFromPoint(dr.x,dr.y).find(e=>e.matches('.t'));if(a===dr.col)return;dr.col?.classList.remove('in');dr.col=a;a?.classList.add('in');
   const t=a&&+a.dataset.t;dr.g.lastChild.textContent=!a||t===dr.from?'Suéltala en otro semestre':dr.no[t]?`${tCode(t)}: ${dr.no[t]}`:`Soltar en ${tCode(t)}`};
 const roll=()=>{if(!dr?.g)return;const z=90,v=dr.y<z?dr.y-z:dr.y>innerHeight-z?dr.y-innerHeight+z:0;if(v){scrollBy(0,v/5);over()}dr.raf=requestAnimationFrame(roll)};
 const stop=()=>{if(!dr)return;cancelAnimationFrame(dr.raf);dr.g?.remove();dr.li.classList.remove('drag');$('out').classList.remove('dragging');document.querySelectorAll('.t').forEach(a=>a.classList.remove('no','in'));dr=null};
 $('out').addEventListener('pointerdown',e=>{
   const li=e.target.closest('.k');if(!li||e.button||e.target.closest('select,button')||e.pointerType!=='mouse'&&!e.target.closest('.grip'))return;
-  stop();dr={li,c:li.dataset.k,from:+li.closest('.t').dataset.t,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId,no:{}};if(e.pointerType==='mouse')e.preventDefault();
+  stop();dr={li,c:li.dataset.k,from:R.at[li.dataset.k],x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId,no:{}};if(e.pointerType==='mouse')e.preventDefault();
 });
 addEventListener('pointermove',e=>{
   if(!dr||e.pointerId!==dr.id)return;dr.x=e.clientX;dr.y=e.clientY;
@@ -1012,7 +1031,7 @@ $('copy').onclick=async()=>{
 };
 const notes=()=>[...$('notes').children].map(p=>p.textContent).concat($('test').textContent);
 // ---- PDF: página 1 malla, página 2 en adelante resumen por semestre
-const RGB=['ffc4da','c9ef9b','8fe3d4','ffcf87','f1b5f7','a6daff','cfc3ff','fff07a','d9dae4','ffb5a3'].map(h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)));
+const RGB=['ffc4da','c9ef9b','8fe3d4','ffcf87','f1b5f7','a6daff','cfc3ff','fff07a','e6c6a8','ffb5a3'].map(h=>[0,2,4].map(i=>parseInt(h.substr(i,2),16)));
 function makePDF(){
   const d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,H=210,m=10,B=[36,56,214],E=entry(),k=P.cs.reduce((s,c)=>s+got(c),0),T=terms();
   const tx=(s,x,y,z=9,b=false,o)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(z);d.text(s,x,y,o)};
@@ -1021,13 +1040,14 @@ function makePDF(){
   tx('Proyección de malla curricular',m,12,19,true);
   tx(`N° de alumno ${S.num}   |   Plan ${label(P)}   |   Ingreso ${E.y}   |   Elaborada el ${now.toLocaleDateString('es-CL')}`,m,20,10);
   tx(T.length?`Término: ${tCode(R.end)}`:'Plan completo',W-m,12,16,true,{align:'right'});tx(`${k} de ${P.tot} créditos aprobados`,W-m,20,10,false,{align:'right'});
-  const n=Math.max(...P.cs.map(c=>c.p)),g=1.6,cw=(W-2*m-g*(n-1))/n,mx=Math.max(...[...Array(n)].map((_,i)=>P.cs.filter(c=>c.p===i+1).length)),ch=Math.min(18,(H-50)/mx-g);
-  for(let i=0;i<n;i++){const x=m+i*(cw+g);d.setTextColor(20,22,43);tx(`Semestre ${i+1}`,x,34,9,true);
-    P.cs.filter(c=>c.p===i+1).forEach((c,j)=>{const y=37+j*(ch+g),ok=S.done.includes(c.c),t=R.at[c.c];
-      d.setFillColor(...(ok?B:RGB[sc(t)]));d.roundedRect(x,y,cw,ch,.8,.8,'F');d.setTextColor(...(ok?[255,255,255]:[20,22,43]));
+  const n=semMax(P),g=1.6,cw0=(W-2*m-g*(n-1))/n,mx=Math.max(...[...Array(n)].map((_,i)=>P.cs.filter(c=>c.p===i+1||anual(c)&&c.p===i).length)),ch=Math.min(18,(H-50)/mx-g);
+  for(let i=0;i<n;i++){const x=m+i*(cw0+g);d.setTextColor(20,22,43);tx(`Semestre ${i+1}`,x,34,9,true);
+    const an=P.cs.filter(c=>c.p===i+1&&anual(c)),off=P.cs.filter(c=>c.p===i&&anual(c)).length;
+    [...an,...P.cs.filter(c=>c.p===i+1&&!anual(c))].forEach((c,k)=>{const j=k+off,cw=anual(c)?2*cw0+g:cw0;const y=37+j*(ch+g),ok=S.done.includes(c.c),t=R.at[c.c];
+      d.setFillColor(...(ok?[228,229,235]:RGB[sc(t)]));d.roundedRect(x,y,cw,ch,.8,.8,'F');if(anual(c)&&!ok){d.setFillColor(...RGB[sc(t+1)]);d.roundedRect(x+cw/2,y,cw/2,ch,.8,.8,'F')}d.setTextColor(...(ok?[92,95,113]:[20,22,43]));
       d.setFont('helvetica','normal');let z=7,L;do{d.setFontSize(z);L=d.splitTextToSize(c.n,cw-2.4);z-=.25}while(L.length*(z+.25)*.39>ch-4.6&&z>4.5);
-      d.text(L,x+1.2,y+3,{lineHeightFactor:1.1});tx(`${ok?'Aprobada':when(c)} · ${c.k} cr.`,x+1.2,y+ch-1.2,ok||when(c).length<17?6.5:5.2,true)})}
-  d.setTextColor(90,93,117);tx('Azul: asignatura aprobada, según lo declarado por el estudiante. Otros colores: semestre en que se proyecta cursarla.',m,H-6,8);
+      d.text(L,x+1.2,y+3,{lineHeightFactor:1.1});tx(`${ok?'Aprobada':when(c)} · ${c.k} cr.${anual(c)?' · anual':''}`,x+1.2,y+ch-1.2,ok||anual(c)||when(c).length<17?6.5:5.2,true)})}
+  d.setTextColor(90,93,117);tx('Gris: asignatura aprobada, según lo declarado por el estudiante. Otros colores: semestre en que se proyecta cursarla.',m,H-6,8);
   // resumen
   d.addPage();d.setTextColor(20,22,43);let y=16;const lw=88;
   tx('Créditos por semestre',m,y,13,true);y+=6;
@@ -1041,7 +1061,7 @@ function makePDF(){
   const next=()=>{if(++c>1){d.addPage();c=0;cx[0]=m;cx[1]=m+145}yy=16};
   for(const t of T){const cs=R.cs.filter(q=>R.at[q.c]<=t&&t<R.at[q.c]+dur(q)),h=9+cs.length*4.7;if(yy+h>H-10&&yy>16)next();
     d.setFillColor(...RGB[sc(t)]);d.roundedRect(cx[c],yy-4.4,bw,6.4,.8,.8,'F');d.setTextColor(20,22,43);tx(tCode(t),cx[c]+2,yy,10,true);tx(cr(R.load[t]||0),cx[c]+bw-2,yy,9,false,{align:'right'});yy+=6.2;
-    cs.forEach(q=>{let z=8;const s=q.n+(R.at[q.c]<t?' (continúa)':q.d>1?' (anual)':q.part?` (${q.part})`:'');tx(q.b,cx[c]+2,yy,7.5);d.setFont('helvetica','normal');for(;z>5;z-=.25){d.setFontSize(z);if(d.getTextWidth(s)<bw-32)break}tx(s,cx[c]+20,yy,z);tx(`${q.q/dur(q)} cr.`,cx[c]+bw-2,yy,7.5,false,{align:'right'});yy+=4.7});yy+=5.5}
+    cs.forEach(q=>{let z=8;const s=q.n+(q.d>1?` (anual, ${R.at[q.c]<t?2:1} de 2)`:q.part?` (${q.part})`:'');tx(q.b,cx[c]+2,yy,7.5);d.setFont('helvetica','normal');for(;z>5;z-=.25){d.setFontSize(z);if(d.getTextWidth(s)<bw-32)break}tx(s,cx[c]+20,yy,z);tx(`${q.q/dur(q)} cr.`,cx[c]+bw-2,yy,7.5,false,{align:'right'});yy+=4.7});yy+=5.5}
   // notas y firma
   const nn=notes();d.setFont('helvetica','normal');d.setFontSize(7.5);const NL=nn.map(s=>d.splitTextToSize(s,lw)),NH=NL.reduce((a,l)=>a+l.length*3.1+1.6,0);
   const foot=()=>{const N=d.getNumberOfPages();for(let i=2;i<=N;i++){d.setPage(i);d.setTextColor(90,93,117);tx(`N° ${S.num} · Plan ${P.id} · Página ${i} de ${N}`,W-m,7,7.5,false,{align:'right'})}return d};
