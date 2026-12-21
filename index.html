@@ -115,7 +115,9 @@ td input{width:70px;height:40px;border:1.5px solid var(--line);border-radius:6px
 #fin{background:var(--band);color:#fff}
 #fin .head{align-items:center;margin-bottom:22px}#fin .head p{color:#e3e6ff}#fin h2{margin:0 0 4px}
 #pdf{height:52px;border:0;border-radius:6px;background:#ffc4da;color:#3a0820;font-weight:700;padding:0 26px}#fin .btn{border-color:#fff;height:52px}
-.cons{display:grid;grid-template-columns:22px minmax(0,72ch);gap:10px;margin:0 0 24px;cursor:pointer}.cons input{width:20px;height:20px;margin:1px 0 0;accent-color:#ffc4da}
+.cons{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;border:1.5px solid #ffffff80;border-radius:6px;padding:18px 20px;margin:0 0 26px}.cons h3{margin:0 0 4px;font-size:20px;line-height:1.2}.cons .ins{color:#d5daff}
+.cons dl{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0 0}.cons dt{font-size:13px;color:#d5daff}.cons dd{margin:0;font-weight:700;overflow-wrap:anywhere;user-select:all}
+#env{display:inline-flex;align-items:center;height:52px;border-radius:6px;background:#ffc4da;color:#3a0820;font-weight:700;padding:0 26px;text-decoration:none}
 .notes{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px 64px;font-size:14px}
 .notes p+p{margin-top:10px}.sig{align-self:end;border-top:1.5px solid #fff;padding-top:10px}.sig b{font-size:17px;display:block}
 .test{font-weight:500;color:var(--ink)}
@@ -151,11 +153,11 @@ footer p+p{margin-top:8px}
 <label>Próximo semestre que inscribes<select id="st"></select></label>
 </div><div id="out"></div></section>
 <section class="band" id="fin"><div class="head"><div><h2>Guarda tu proyección</h2><p class="ins">El PDF reúne tu malla, los créditos y las asignaturas de cada semestre.</p></div><div class="acts"><button id="pdf">Exportar PDF</button><button class="btn" id="copy">Copiar como texto</button></div></div>
-<label class="cons" id="cons" hidden><input type="checkbox" id="acepto"><span>Acepto enviar a mi coordinadora académica una copia de esta proyección al exportarla: fecha, número de alumno, plan, semestre de término y PDF. La usará únicamente con fines académicos. Puedes exportar el PDF sin aceptar.</span></label>
+<div class="cons" id="cons" hidden><div><h3>Envía tu PDF a tu coordinadora</h3><p class="ins">Se abrirá un formulario. Inicia sesión con tu correo institucional, copia estos datos y sube el PDF que acabas de descargar.</p><dl id="envd"></dl></div><a id="env" target="_blank" rel="noopener">Abrir formulario</a></div>
 <div class="notes"><div id="notes"><p>* El curso se dicta siempre y cuando se cumpla con el mínimo de estudiantes para impartir el ramo.</p><p>** Proyección basada en el Plan de Estudios vigente a la fecha de elaboración. Podría sufrir modificaciones producto de cambios a la normativa, reglamentación institucional e implementación de nuevas asignaturas en Malla de Diseño, 2027.</p><p>*** ESTA PROYECCIÓN SUFRIRÁ MODIFICACIONES EN EL CASO DE QUE EL ESTUDIANTE REPRUEBE ALGUNA ASIGNATURA.</p><p>Artículo 6: para inscribir Taller de Título debes tener aprobadas todas las asignaturas hasta el cuarto año. Puede quedar pendiente como máximo una asignatura semestral de hasta 10 créditos, incluidos los créditos extradisciplinares de libre elección (CELE), que no sea Taller V, Taller Integrado o Lab Interdisciplinario, ni Seminario de Investigación. La Práctica Profesional y las demás asignaturas del 9° semestre deben estar aprobadas para presentar el Examen de Título.</p></div>
 <div class="sig"><b>Javiera Alvear Soto</b>Coordinadora Diseño Gráfico<br>Facultad de Diseño</div></div></section>
 </main>
-<footer class="band"><p class="test" id="test">(*) Esta plataforma está en estado de prueba, podrían existir errores. Ante cualquier duda, consulta a tu coordinadora.</p><p>La proyección es para lectura del estudiante y de su coordinadora académica, únicamente con fines académicos. <span id="priv">Tu número de alumno y tus marcas se guardan solo en este navegador.</span> <button class="btn" id="wipe" hidden>Borrar mis datos</button></p></footer>
+<footer class="band"><p class="test" id="test">(*) Esta plataforma está en estado de prueba, podrían existir errores. Ante cualquier duda, consulta a tu coordinadora.</p><p>La proyección es para lectura del estudiante y de su coordinadora académica, únicamente con fines académicos. <span id="priv">Tu número de alumno y tus marcas se guardan solo en este navegador. Tu coordinadora recibe únicamente lo que tú le envíes por el formulario.</span> <button class="btn" id="wipe" hidden>Borrar mis datos</button></p></footer>
 <div id="msg" role="status" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script>
@@ -900,6 +902,7 @@ function reqText(c){return /^Taller de título/.test(c.n)?'Requiere todo aprobad
 const COL=['#ffc4da','#c9ef9b','#8fe3d4','#ffcf87','#f1b5f7','#a6daff','#cfc3ff','#fff07a','#e6c6a8','#ffb5a3'],half=t=>`linear-gradient(90deg,${COL[sc(t)]} 50%,${COL[sc(t+1)]} 50%)`;
 const when=c=>[...new Set(R.cs.filter(x=>x.b===c.c).flatMap(x=>Array.from({length:Math.ceil(dur(x))},(_,i)=>R.at[x.c]+i)))].sort().map(tCode).join(' y ');
 function draw(){
+  $('cons').hidden=true;
   const D=new Set(S.done);R=project(P,S.done,S);
   for(const c of P.cs){const e=$('c-'+c.c),ok=D.has(c.c);e.setAttribute('aria-pressed',ok);e.className='c'+(anual(c)?' an':'')+(ok?'':' s'+sc(R.at[c.c]));if(anual(c))e.style.background=ok?'':half(R.at[c.c]);e.querySelector('em').textContent=ok?'✓':when(c)}
   document.querySelectorAll('button.all').forEach(b=>b.textContent=P.cs.filter(c=>c.p==b.dataset.p).every(c=>D.has(c.c))?'Desmarcar todo':'Marcar todo');
@@ -1077,22 +1080,23 @@ function makePDF(){
   const sx=205;d.setDrawColor(20,22,43);d.line(sx,n0+4,W-m,n0+4);tx('Javiera Alvear Soto',sx,n0+10,11,true);tx(['Coordinadora Diseño Gráfico','Facultad de Diseño'],sx,n0+15.5,9);
   return foot();
 }
-// Registro de proyecciones exportadas. Vacío = apagado: nada sale del navegador.
-// Para activarlo, pega aquí la dirección del flujo (ver conexion-onedrive.md). Solo se envía si el estudiante acepta.
-const REGISTRO='';
-if(REGISTRO){$('cons').hidden=false;$('priv').textContent='Tus marcas se guardan solo en este navegador. Si lo aceptas al exportar, tu coordinadora académica recibe una copia del PDF y los datos de la proyección.'}
-async function registrar(d){
-  const f=new Date(),z=n=>String(n).padStart(2,'0'),dia=`${f.getFullYear()}-${z(f.getMonth()+1)}-${z(f.getDate())}`,hora=`${z(f.getHours())}:${z(f.getMinutes())}:${z(f.getSeconds())}`;
-  await fetch(REGISTRO,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({fecha:`${dia} ${hora}`,alumno:S.num,plan:P.id,termino:S.done.length<P.cs.length?tCode(R.end):'Plan completo',archivo:`${S.num}-${P.id}-${dia}-${hora.replace(/:/g,'')}.pdf`,pdf:d.output('datauristring').split(',')[1]})});
+// Formulario institucional donde el estudiante sube su PDF. Si se usa el enlace rellenado de Forms,
+// {alumno}, {plan} y {termino} se reemplazan por los datos de la proyección.
+const FORMULARIO='https://forms.cloud.microsoft/r/g2bmYEq8iA';
+function ofrecer(name){
+  const v={alumno:S.num,plan:P.id,termino:S.done.length<P.cs.length?tCode(R.end):'Plan completo'};
+  $('env').href=FORMULARIO.replace(/\{(alumno|plan|termino)\}/g,(_,k)=>encodeURIComponent(v[k]));
+  $('envd').innerHTML=[['Número de alumno',v.alumno],['Plan de estudios',v.plan],['Semestre de término',v.termino],['Archivo',name]].map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('');
+  $('cons').hidden=false;$('cons').scrollIntoView({block:'nearest'});
 }
 const dl=window.claude?.use?.('downloads');
 $('pdf').onclick=async()=>{
   if(!window.jspdf){say('No se pudo cargar el generador de PDF. Revisa tu conexión y recarga la página.');return}
   const name=`proyeccion-malla-${S.num}-${P.id}.pdf`;
   try{const d=makePDF();
-    if(!dl){d.save(name);say('PDF generado.');if(REGISTRO&&$('acepto').checked)registrar(d).then(()=>say('PDF generado. Se envió una copia a tu coordinadora.'),()=>say('PDF generado, pero no se pudo enviar la copia a tu coordinadora.'));return}
+    if(!dl){d.save(name);say('PDF generado.');ofrecer(name);return}
     const x=await dl;if(!x){say('Esta vista no permite descargar. Usa «Copiar como texto».');return}
-    await x.save({filename:name,data:d.output('blob')});say('PDF generado.')
+    await x.save({filename:name,data:d.output('blob')});say('PDF generado.');ofrecer(name)
   }catch(e){console.error(e);say('No se guardó el PDF. Inténtalo de nuevo.')}
 };
 mini();
