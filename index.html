@@ -5,7 +5,7 @@
 <meta name="claude:search" content="Planificador de malla académica para estudiantes de Diseño. Se ingresa número de alumno y plan de estudios, se marcan las asignaturas aprobadas y la página calcula en qué semestre corresponde cursar cada pendiente según prerrequisitos y tope de créditos. Malla en columnas, azul para lo aprobado y un color por semestre futuro, con tablas de créditos y resumen en PDF. También: avance curricular, simulador de egreso.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#11131f);--ink:light-dark(#14162b,#f0f1fa);--soft:light-dark(#5a5d75,#a9adc6);--line:light-dark(#c9cbdb,#3b3f5c);--band:light-dark(#2438d6,#1b2a9e);--ok:light-dark(#e4e5eb,#2a2d3c);--okink:light-dark(#5c5f71,#a3a7bb);--next:light-dark(#ffc4da,#ff9fc3);--nextink:#3a0820;--tint:light-dark(#f1f2fb,#1a1d2f);--warn:light-dark(#a3123f,#ff9fc3)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#11131f);--ink:light-dark(#14162b,#f0f1fa);--soft:light-dark(#5a5d75,#a9adc6);--line:light-dark(#c9cbdb,#3b3f5c);--band:light-dark(#2438d6,#1b2a9e);--ok:light-dark(#f5f5f8,#1a1c29);--okink:light-dark(#9699a7,#686c80);--next:light-dark(#ffc4da,#ff9fc3);--nextink:#3a0820;--tint:light-dark(#f1f2fb,#1a1d2f);--warn:light-dark(#a3123f,#ff9fc3)}
 .s0{--s:#ffc4da}.s1{--s:#c9ef9b}.s2{--s:#8fe3d4}.s3{--s:#ffcf87}.s4{--s:#f1b5f7}.s5{--s:#a6daff}.s6{--s:#cfc3ff}.s7{--s:#fff07a}.s8{--s:#e6c6a8}.s9{--s:#ffb5a3}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -115,6 +115,7 @@ td input{width:70px;height:40px;border:1.5px solid var(--line);border-radius:6px
 #fin{background:var(--band);color:#fff}
 #fin .head{align-items:center;margin-bottom:22px}#fin .head p{color:#e3e6ff}#fin h2{margin:0 0 4px}
 #pdf{height:52px;border:0;border-radius:6px;background:#ffc4da;color:#3a0820;font-weight:700;padding:0 26px}#fin .btn{border-color:#fff;height:52px}
+.cons{display:grid;grid-template-columns:22px minmax(0,72ch);gap:10px;margin:0 0 24px;cursor:pointer}.cons input{width:20px;height:20px;margin:1px 0 0;accent-color:#ffc4da}
 .notes{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px 64px;font-size:14px}
 .notes p+p{margin-top:10px}.sig{align-self:end;border-top:1.5px solid #fff;padding-top:10px}.sig b{font-size:17px;display:block}
 .test{font-weight:500;color:var(--ink)}
@@ -150,10 +151,11 @@ footer p+p{margin-top:8px}
 <label>Próximo semestre que inscribes<select id="st"></select></label>
 </div><div id="out"></div></section>
 <section class="band" id="fin"><div class="head"><div><h2>Guarda tu proyección</h2><p class="ins">El PDF reúne tu malla, los créditos y las asignaturas de cada semestre.</p></div><div class="acts"><button id="pdf">Exportar PDF</button><button class="btn" id="copy">Copiar como texto</button></div></div>
+<label class="cons" id="cons" hidden><input type="checkbox" id="acepto"><span>Acepto enviar a mi coordinadora académica una copia de esta proyección al exportarla: fecha, número de alumno, plan, semestre de término y PDF. La usará únicamente con fines académicos. Puedes exportar el PDF sin aceptar.</span></label>
 <div class="notes"><div id="notes"><p>* El curso se dicta siempre y cuando se cumpla con el mínimo de estudiantes para impartir el ramo.</p><p>** Proyección basada en el Plan de Estudios vigente a la fecha de elaboración. Podría sufrir modificaciones producto de cambios a la normativa, reglamentación institucional e implementación de nuevas asignaturas en Malla de Diseño, 2027.</p><p>*** ESTA PROYECCIÓN SUFRIRÁ MODIFICACIONES EN EL CASO DE QUE EL ESTUDIANTE REPRUEBE ALGUNA ASIGNATURA.</p><p>Artículo 6: para inscribir Taller de Título debes tener aprobadas todas las asignaturas hasta el cuarto año. Puede quedar pendiente como máximo una asignatura semestral de hasta 10 créditos, incluidos los créditos extradisciplinares de libre elección (CELE), que no sea Taller V, Taller Integrado o Lab Interdisciplinario, ni Seminario de Investigación. La Práctica Profesional y las demás asignaturas del 9° semestre deben estar aprobadas para presentar el Examen de Título.</p></div>
-<div class="sig"><b>Javiera Alvear Soto</b>Coordinadora Diseño Gráfico<br>Facultad de Diseño<br>Universidad del Desarrollo</div></div></section>
+<div class="sig"><b>Javiera Alvear Soto</b>Coordinadora Diseño Gráfico<br>Facultad de Diseño</div></div></section>
 </main>
-<footer class="band"><p class="test" id="test">(*) Esta plataforma está en estado de prueba, podrían existir errores. Ante cualquier duda, consulta a tu coordinadora.</p><p>Tu número de alumno y tus marcas se guardan solo en este navegador. <button class="btn" id="wipe" hidden>Borrar mis datos</button></p></footer>
+<footer class="band"><p class="test" id="test">(*) Esta plataforma está en estado de prueba, podrían existir errores. Ante cualquier duda, consulta a tu coordinadora.</p><p>La proyección es para lectura del estudiante y de su coordinadora académica, únicamente con fines académicos. <span id="priv">Tu número de alumno y tus marcas se guardan solo en este navegador.</span> <button class="btn" id="wipe" hidden>Borrar mis datos</button></p></footer>
 <div id="msg" role="status" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script>
@@ -792,11 +794,12 @@ const PLANS=[
    'DILD' cubre todos los de libre elección; también puedes poner uno completo, como 'DIGR323'. */
 const AMBOS=['DIAH419', // Investigación cuantitativa y cualitativa
   'DIAH428','DITR422','DITR522', // Seminario de investigación
+  'DIAT506B','DIGR501','DITR611', // Taller de título (DITR611 cubre los de doble mención)
   'DIAP514','DIGR515', // Práctica profesional (DIAP514 incluye DIAP514B)
   'DIAM512B', // Propiedad intelectual e industrial
   'DIS517B', // Ética profesional
   'DIAN513B', // Administración de negocios y financiamiento
-  'DILD','ING','CAPAC']; // extradisciplina UDD: libre elección, inglés y CAPAC100
+  'DILD','ING','CAPAC']; // extradisciplina: libre elección, inglés y CAPAC100
 // Dictación adicional solo en ciertos semestres: agrega aquí el código y los semestres confirmados
 const EXTRA={DIAI424:['2027_1']}; // Evaluación y gestión de proyectos
 // Códigos que se pueden cursar por partes (2, 4, 6 u 8 créditos) y, divididos, adelantarse sin límite de semestres
@@ -852,7 +855,7 @@ function project(P,done,o){
   // Se prefiere el orden de la malla; las alternativas solo se usan si acortan la carrera
   const A=(x,y)=>x.p-y.p||h[y.c]-h[x.c]||y.k-x.k,B=(x,y)=>h[y.c]-h[x.c]||x.p-y.p||y.k-x.k;
   const am=c=>+AMBOS.some(x=>c.c.startsWith(x)),C=(x,y)=>am(x)-am(y)||A(x,y); // lo que se dicta siempre puede esperar
-  const best=[run(A),run(C),run(B),run(A,true),run(C,true),run(B,true)].reduce((a,b)=>b.bad<a.bad||b.bad===a.bad&&b.end<a.end?b:a);
+  const best=[run(A),run(C),run(B),run(A,true),run(C,true),run(B,true)].reduce((a,b)=>b.bad<a.bad||b.bad===a.bad&&(b.end<a.end||b.end===a.end&&TT&&b.at[TT.c]<a.at[TT.c])?b:a); // a igual término, antes el Taller de Título
   // Prioridad al mostrar: primero lo más atrasado de la malla, luego más créditos, luego talleres y seminarios
   const tipo=c=>/^Taller/.test(c.n)?0:/^Seminario/.test(c.n)?1:2,sem=c=>P.by[c.b].p;
   best.cs=[...best.cs].sort((a,b)=>sem(a)-sem(b)||b.q-a.q||tipo(a)-tipo(b)||a.n.localeCompare(b.n,'es'));
@@ -1044,7 +1047,7 @@ function makePDF(){
   for(let i=0;i<n;i++){const x=m+i*(cw0+g);d.setTextColor(20,22,43);tx(`Semestre ${i+1}`,x,34,9,true);
     const an=P.cs.filter(c=>c.p===i+1&&anual(c)),off=P.cs.filter(c=>c.p===i&&anual(c)).length;
     [...an,...P.cs.filter(c=>c.p===i+1&&!anual(c))].forEach((c,k)=>{const j=k+off,cw=anual(c)?2*cw0+g:cw0;const y=37+j*(ch+g),ok=S.done.includes(c.c),t=R.at[c.c];
-      d.setFillColor(...(ok?[228,229,235]:RGB[sc(t)]));d.roundedRect(x,y,cw,ch,.8,.8,'F');if(anual(c)&&!ok){d.setFillColor(...RGB[sc(t+1)]);d.roundedRect(x+cw/2,y,cw/2,ch,.8,.8,'F')}d.setTextColor(...(ok?[92,95,113]:[20,22,43]));
+      d.setFillColor(...(ok?[245,245,248]:RGB[sc(t)]));d.roundedRect(x,y,cw,ch,.8,.8,'F');if(anual(c)&&!ok){d.setFillColor(...RGB[sc(t+1)]);d.roundedRect(x+cw/2,y,cw/2,ch,.8,.8,'F')}d.setTextColor(...(ok?[150,153,167]:[20,22,43]));
       d.setFont('helvetica','normal');let z=7,L;do{d.setFontSize(z);L=d.splitTextToSize(c.n,cw-2.4);z-=.25}while(L.length*(z+.25)*.39>ch-4.6&&z>4.5);
       d.text(L,x+1.2,y+3,{lineHeightFactor:1.1});tx(`${ok?'Aprobada':when(c)} · ${c.k} cr.${anual(c)?' · anual':''}`,x+1.2,y+ch-1.2,ok||anual(c)||when(c).length<17?6.5:5.2,true)})}
   d.setTextColor(90,93,117);tx('Gris: asignatura aprobada, según lo declarado por el estudiante. Otros colores: semestre en que se proyecta cursarla.',m,H-6,8);
@@ -1067,19 +1070,27 @@ function makePDF(){
   const foot=()=>{const N=d.getNumberOfPages();for(let i=2;i<=N;i++){d.setPage(i);d.setTextColor(90,93,117);tx(`N° ${S.num} · Plan ${P.id} · Página ${i} de ${N}`,W-m,7,7.5,false,{align:'right'})}return d};
   if(d.getNumberOfPages()===2&&y+NH+34<H){ // caben bajo las tablas
     y+=4;tx('Notas',m,y,13,true);y+=5.5;NL.forEach(l=>{tx(l,m,y,7.5);y+=l.length*3.1+1.6});
-    y=H-21;d.setDrawColor(20,22,43);d.line(m,y,m+lw,y);tx('Javiera Alvear Soto',m,y+5,11,true);tx(['Coordinadora Diseño Gráfico','Facultad de Diseño, Universidad del Desarrollo'],m,y+10,8.5);return foot()}
+    y=H-21;d.setDrawColor(20,22,43);d.line(m,y,m+lw,y);tx('Javiera Alvear Soto',m,y+5,11,true);tx(['Coordinadora Diseño Gráfico','Facultad de Diseño'],m,y+10,8.5);return foot()}
   d.setFont('helvetica','normal');d.setFontSize(8.5);const LL=nn.map(s=>d.splitTextToSize(s,170)),nh=LL.reduce((a,l)=>a+l.length*4+2.5,0);
   let ny;if(T.length>4||Math.max(y,c?H:yy)+nh+16>H){if(yy+0>H-nh-14||c||d.getNumberOfPages()===2){d.addPage();ny=20}else ny=H-nh-6}else ny=H-nh-6;
   tx('Notas',m,ny-6,12,true);const n0=ny;LL.forEach(l=>{tx(l,m,ny,8.5);ny+=l.length*4+2.5});
-  const sx=205;d.setDrawColor(20,22,43);d.line(sx,n0+4,W-m,n0+4);tx('Javiera Alvear Soto',sx,n0+10,11,true);tx(['Coordinadora Diseño Gráfico','Facultad de Diseño','Universidad del Desarrollo'],sx,n0+15.5,9);
+  const sx=205;d.setDrawColor(20,22,43);d.line(sx,n0+4,W-m,n0+4);tx('Javiera Alvear Soto',sx,n0+10,11,true);tx(['Coordinadora Diseño Gráfico','Facultad de Diseño'],sx,n0+15.5,9);
   return foot();
+}
+// Registro de proyecciones exportadas. Vacío = apagado: nada sale del navegador.
+// Para activarlo, pega aquí la dirección del flujo (ver conexion-onedrive.md). Solo se envía si el estudiante acepta.
+const REGISTRO='';
+if(REGISTRO){$('cons').hidden=false;$('priv').textContent='Tus marcas se guardan solo en este navegador. Si lo aceptas al exportar, tu coordinadora académica recibe una copia del PDF y los datos de la proyección.'}
+async function registrar(d){
+  const f=new Date(),z=n=>String(n).padStart(2,'0'),dia=`${f.getFullYear()}-${z(f.getMonth()+1)}-${z(f.getDate())}`,hora=`${z(f.getHours())}:${z(f.getMinutes())}:${z(f.getSeconds())}`;
+  await fetch(REGISTRO,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({fecha:`${dia} ${hora}`,alumno:S.num,plan:P.id,termino:S.done.length<P.cs.length?tCode(R.end):'Plan completo',archivo:`${S.num}-${P.id}-${dia}-${hora.replace(/:/g,'')}.pdf`,pdf:d.output('datauristring').split(',')[1]})});
 }
 const dl=window.claude?.use?.('downloads');
 $('pdf').onclick=async()=>{
   if(!window.jspdf){say('No se pudo cargar el generador de PDF. Revisa tu conexión y recarga la página.');return}
   const name=`proyeccion-malla-${S.num}-${P.id}.pdf`;
   try{const d=makePDF();
-    if(!dl){d.save(name);say('PDF generado.');return}
+    if(!dl){d.save(name);say('PDF generado.');if(REGISTRO&&$('acepto').checked)registrar(d).then(()=>say('PDF generado. Se envió una copia a tu coordinadora.'),()=>say('PDF generado, pero no se pudo enviar la copia a tu coordinadora.'));return}
     const x=await dl;if(!x){say('Esta vista no permite descargar. Usa «Copiar como texto».');return}
     await x.save({filename:name,data:d.output('blob')});say('PDF generado.')
   }catch(e){console.error(e);say('No se guardó el PDF. Inténtalo de nuevo.')}
