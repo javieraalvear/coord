@@ -68,18 +68,27 @@ form button{height:50px;border:0;border-radius:6px;background:#ffc4da;color:#3a0
 .ck{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;font-size:15px;cursor:pointer;min-height:44px}
 .ck input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--ok)}
 .ck small,.hint{display:block;font-size:13px;font-weight:400;color:var(--soft)}
-.t{display:grid;grid-template-columns:210px minmax(0,1fr);gap:12px 32px;padding:22px 0;border-top:1.5px solid var(--ink)}
-.t h3{font-size:24px;line-height:1.1;margin:0;font-weight:800}
-.t .load{height:8px;border-radius:4px;background:var(--line);margin:10px 0 6px;overflow:hidden}
-.t .load i{display:block;height:100%;background:var(--s)}.t .load{box-shadow:inset 0 0 0 1px var(--line);height:12px}
-.t .low{color:var(--warn);font-weight:500}
-.t p{font-size:14px}
+#apr{margin:-4px 0 10px}#apr b{font-size:26px;font-weight:800;margin-right:4px}
+.how{font-weight:500;margin:-6px 0 18px}
+#out{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:20px 12px}
+.t{border-radius:6px;padding-bottom:8px;outline:2px solid transparent;outline-offset:3px}
+.th{background:var(--s);color:#14162b;border-radius:6px;padding:8px 12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.t h3{font-size:22px;line-height:1.1;margin:0;font-weight:800}
+.t p{font-size:14px}.t>.low{padding:6px 12px 0}
+.t .low{color:var(--warn);font-weight:500;font-size:13px;display:block}
+.ex .th{background:none;border:1.5px dashed var(--soft);color:var(--ink)}
 ul{list-style:none;margin:0;padding:0}
-.t li{display:grid;grid-template-columns:minmax(0,1fr) 205px;gap:4px 20px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
-.t li:first-child{padding-top:0}
-.t li small{display:block;font-size:13px;color:var(--soft)}
-.t li .low{font-size:13px}
-.t li b{font-weight:700}
+.t li{position:relative;background:var(--bg);border-radius:6px;padding:9px 12px;margin-top:6px;font-size:15px;line-height:1.3}
+.t li b{font-weight:700;display:block}
+.t li small{display:block;font-size:13px;color:var(--soft);margin-top:2px}
+.k{cursor:grab;user-select:none;-webkit-user-select:none}.t .k b{padding-right:26px}
+.grip{position:absolute;right:0;top:0;width:40px;height:40px;touch-action:none;background:radial-gradient(circle,var(--soft) 1.6px,transparent 2px) center/6px 6px content-box;padding:11px 14px;opacity:.8}
+.ctl{display:flex;gap:6px;margin-top:7px}
+.t select{height:36px;flex:1;font-size:14px;padding:0 6px}
+.drag{opacity:.35}.dragging,.dragging *{cursor:grabbing!important}
+.t.no{opacity:.4}.t.in{outline-color:var(--ink)}.t.no.in{outline-color:var(--warn);opacity:.7}
+.ghost{position:fixed;left:0;top:0;z-index:6;width:238px;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:6px;padding:9px 12px;font-size:15px;line-height:1.3}.ghost b,.ghost span{display:block}.ghost span{font-size:13px}
+@media(pointer:coarse){.t select{height:44px;font-size:16px}}
 body.on header{padding-block:14px;padding-inline:max(16px,1.6vw)}
 body.on .top{grid-template-columns:auto minmax(280px,1fr) auto;gap:12px 36px}
 body.on .top>div:first-child{display:contents}
@@ -105,9 +114,9 @@ footer{font-size:14px;color:var(--soft)}
 footer p+p{margin-top:8px}
 #msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:6px;font-size:15px;max-width:calc(100vw - 32px);z-index:5}
 @media(max-width:1080px){body.on .top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body.on #sum{grid-column:1/-1}}
-@media(max-width:860px){.tabs,.notes{grid-template-columns:minmax(0,1fr)}#malla .head{flex-wrap:wrap}#rel{flex-basis:100%;order:3}#grid{grid-auto-columns:132px;height:auto!important}.col{align-self:start}.c{min-height:64px}.all{min-height:40px}#nums{flex-wrap:wrap}.top,.set{grid-template-columns:minmax(0,1fr)}.t{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.tabs,.notes{grid-template-columns:minmax(0,1fr)}#malla .head{flex-wrap:wrap}#rel{flex-basis:100%;order:3}#grid{grid-auto-columns:132px;height:auto!important}.col{align-self:start}.c{min-height:64px}.all{min-height:40px}#nums{flex-wrap:wrap}.top,.set{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:620px){body.on .top{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){form,.t li{grid-template-columns:minmax(0,1fr)}form button{width:100%}}
+@media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}form button{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header class="band"><div class="top">
@@ -126,15 +135,15 @@ footer p+p{margin-top:8px}
 <section class="band" id="malla"><div class="head"><h2>Tu malla curricular</h2><p id="rel"></p>
 <div class="acts"><button class="btn" id="undo">Deshacer</button><button class="btn" id="clr">Borrar marcas</button></div></div>
 <div class="scroll" id="sc"><div id="grid"></div></div><div id="inc"></div></section>
-<section class="band"><div class="tabs"><div><h2>Créditos por semestre</h2><table><thead><tr><th>Semestre<th>Créditos<th>Estado</thead><tbody id="tc"></tbody></table></div>
+<section class="band"><div class="tabs"><div><h2>Créditos por semestre</h2><p id="apr"></p><table><thead><tr><th>Semestre<th>Créditos<th>Estado</thead><tbody id="tc"></tbody></table></div>
 <div id="xd"><h2>Créditos de extradisciplina</h2><table><thead><tr><th>Código<th>Aprobados<th>Exigidos<th>Estado</thead><tbody id="tx"></tbody></table><p class="hint" style="margin-top:8px">Escribe cuántos créditos llevas aprobados en cada código.</p></div></div></section>
-<section class="band" id="plan2"><div class="head"><div><h2>Lo que te queda por cursar</h2><p id="rules"></p></div></div>
+<section class="band" id="plan2"><div class="head"><div><h2>Lo que te queda por cursar</h2><p id="rules"></p></div></div><p class="how">Arrastra una asignatura a otro semestre, o usa «Mover a».<span id="dv"></span></p>
 <div class="set">
 <label>Próximo semestre que inscribes<select id="st"></select></label>
 <label class="ck"><input type="checkbox" id="fast"><span>Adelantar asignaturas<small id="fh"></small></span></label>
 </div><div id="out"></div></section>
 <section class="band" id="fin"><div class="head"><div><h2>Guarda tu proyección</h2><p>El PDF reúne tu malla, los créditos y las asignaturas de cada semestre.</p></div><div class="acts"><button id="pdf">Exportar PDF</button><button class="btn" id="copy">Copiar como texto</button></div></div>
-<div class="notes"><div id="notes"><p>* El curso se dicta siempre y cuando se cumpla con el mínimo de estudiantes para impartir el ramo.</p><p>** Proyección basada en el Plan de Estudios vigente a la fecha de elaboración. Podría sufrir modificaciones producto de cambios a la normativa, reglamentación institucional e implementación de nuevas asignaturas en Malla de Diseño, 2027.</p><p>*** ESTA PROYECCIÓN SUFRIRÁ MODIFICACIONES EN EL CASO DE QUE EL ESTUDIANTE REPRUEBE ALGUNA ASIGNATURA.</p></div>
+<div class="notes"><div id="notes"><p>* El curso se dicta siempre y cuando se cumpla con el mínimo de estudiantes para impartir el ramo.</p><p>** Proyección basada en el Plan de Estudios vigente a la fecha de elaboración. Podría sufrir modificaciones producto de cambios a la normativa, reglamentación institucional e implementación de nuevas asignaturas en Malla de Diseño, 2027.</p><p>*** ESTA PROYECCIÓN SUFRIRÁ MODIFICACIONES EN EL CASO DE QUE EL ESTUDIANTE REPRUEBE ALGUNA ASIGNATURA.</p><p>Artículo 6: para inscribir Taller de Título debes tener aprobadas todas las asignaturas hasta el cuarto año. Puede quedar pendiente como máximo una asignatura semestral de hasta 10 créditos, que no sea Taller V, Taller Integrado o Lab Interdisciplinario, ni Seminario de Investigación. La Práctica Profesional y las demás asignaturas del 9° semestre deben estar aprobadas para presentar el Examen de Título.</p></div>
 <div class="sig"><b>Javiera Alvear Soto</b>Coordinadora Diseño Gráfico<br>Facultad de Diseño<br>Universidad del Desarrollo</div></div></section>
 </main>
 <footer class="band"><p class="test" id="test">(*) Esta plataforma está en estado de prueba, podrían existir errores. Ante cualquier duda, consulta a tu coordinadora.</p><p>Tu número de alumno y tus marcas se guardan solo en este navegador. <button class="btn" id="wipe" hidden>Borrar mis datos</button></p></footer>
@@ -142,8 +151,9 @@ footer p+p{margin-top:8px}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
 <script>
 /* Datos extraídos de Planes_de_estudio_Diseno_20B-25BD.pdf, con correcciones de coordinación:
-   Taller de Título anual = 72 créditos (DIAT506B y DIGR501). En 23B y 24B la Práctica Profesional es anual y de 20 créditos,
+   Taller de Título anual = 72 créditos (DIAT506B) y 60 en el 25B. En 23B y 24B la Práctica Profesional es anual y de 20 créditos,
    que se restan al Taller de Título (52). Taller de título doble mención: un semestre, 60 créditos. Máximo 60 créditos por semestre.
+   a = se rige por el Artículo 6: admite una asignatura pendiente (ver 'chica'); co = Taller de Título y co-requisitos.
    c código · n nombre · p periodo · k créditos · d duración en semestres · r prerrequisitos */
 const PLANS=[
 {"id":"1401S20B","min":30,"max":60,"ad":3,"tot":504,"cs":[
@@ -207,11 +217,11 @@ const PLANS=[
 {"c":"DIGD422","n":"Motion graphics","p":8,"k":6,"d":1.0,"r":["DIGD321"]},
 {"c":"DIGG421","n":"Taller de diseño de packaging","p":8,"k":8,"d":1.0,"r":["DIAG311","DIGI324"]},
 {"c":"DIP428","n":"Pre práctica","p":8,"k":0,"d":0.5,"r":["DIGT323"]},
-{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIAP514","n":"Práctica profesional","p":9,"k":6,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIAT506B","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"]},
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1},
+{"c":"DIAP514","n":"Práctica profesional","p":9,"k":6,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1},
+{"c":"DIAT506B","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP12","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP13","DIAH215","DIAP214","DIGD212","DIGG211","DIGG213","DIGT212","DITR219","DIAH224","DIAI224B","DIAP224","DIGD221","DIGM223","DIGT224","DITR229","DIAG311","DIAH318","DIAP314","DIGG314","DIGT313","DIGT316","DIGV312","DISI317","DIAI324","DIGD321","DIGF325","DIGI324","DIGT323","DITR329","DIAH419","DIAM414","DIGP411","DIGS412","DIGT416","DIGT417","DITR419","DIAH428","DIAI424","DICT426B","DIGA428","DIGD422","DIGG421","DIP428"],"a":1,"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1},
 {"c":"DILD555","n":"Créditos extradisciplinares de libre elección","p":10,"k":8,"d":1.0,"r":[]}
 ]},
 {"id":"1401S21B","min":30,"max":60,"ad":3,"tot":512,"cs":[
@@ -277,11 +287,11 @@ const PLANS=[
 {"c":"DIGD422","n":"Motion graphics","p":8,"k":6,"d":1.0,"r":["DIGD321"]},
 {"c":"DIGG421","n":"Taller de diseño de packaging","p":8,"k":8,"d":1.0,"r":["DIAG311","DIGI324"]},
 {"c":"DIP428B","n":"Pre práctica (diseño gráfico)","p":8,"k":0,"d":0.5,"r":["DIGT323"]},
-{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIAP514B","n":"Práctica profesional (diseño gráfico)","p":9,"k":6,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DIP428B","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIAT506B","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"]},
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1},
+{"c":"DIAP514B","n":"Práctica profesional (diseño gráfico)","p":9,"k":6,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DIP428B","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1},
+{"c":"DIAT506B","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP12","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP13","DIAH215","DIAP214","DIGD212","DIGG211","DIGG213","DIGT212","DITR219","DIAH224","DIAI224B","DIAP224","DIGD221","DIGM223","DIGT224","DITR229","DIAG311","DIAH318","DIAP314","DIGG314","DIGT313","DIGT316","DIGV312","DISI317","INGL4","DIGD321","DIGF325","DIGI324","DIGT323","DII326","DITR329","DIAH419","DIAM414","DIGP411","DIGS412","DIGT416","DIGT417","DITR419","CAPAC100","DIAH428","DIAI424","DICT426B","DIGA428","DIGD422","DIGG421","DIP428B"],"a":1,"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1},
 {"c":"DILD556","n":"Créditos extradisciplinares de libre elección","p":10,"k":16,"d":1.0,"r":[]}
 ]},
 {"id":"1401S22B","min":30,"max":60,"ad":3,"tot":512,"cs":[
@@ -348,11 +358,11 @@ const PLANS=[
 {"c":"DIGG421","n":"Taller de diseño de packaging","p":8,"k":8,"d":1.0,"r":["DIAG311","DIGI324"]},
 {"c":"DILD556","n":"Créditos extradisciplinares de libre elección","p":8,"k":16,"d":1.0,"r":[]},
 {"c":"DIP428B","n":"Pre práctica (diseño gráfico)","p":8,"k":0,"d":0.5,"r":["DIGT323"]},
-{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIAP514B","n":"Práctica profesional (diseño gráfico)","p":9,"k":6,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224B","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DIP428B","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIAT506B","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"]},
-{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"]}
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1},
+{"c":"DIAP514B","n":"Práctica profesional (diseño gráfico)","p":9,"k":6,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP224B","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DIP428B","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1},
+{"c":"DIAT506B","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP12","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP13","DIAH215","DIAP214","DIGD212","DIGG211","DIGG213","DIGT212","DITR219","DIAH224","DIAI224B","DIAP224B","DIGD221","DIGM223","DIGT224","DITR229","DIAG311","DIAH318","DIAP314","DIGG314","DIGT313","DIGT316","DIGV312","DISI317","INGL4","DIGD321","DIGF325","DIGI324","DIGT323","DII326","DITR329","DIAH419","DIAM414","DIGP411","DIGS412","DIGT416","DIGT417","DITR419","CAPAC100","DIAH428","DIAI424","DICT426B","DIGA428","DIGD422","DIGG421","DIP428B"],"a":1,"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"a":1,"co":1}
 ]},
 {"id":"1401S23B","min":30,"max":60,"ad":3,"tot":506,"cs":[
 {"c":"DIC111","n":"Representación","p":1,"k":8,"d":0.5,"r":[]},
@@ -417,11 +427,11 @@ const PLANS=[
 {"c":"DIGD422","n":"Motion graphics","p":8,"k":6,"d":1.0,"r":["DIGD321"]},
 {"c":"DIGG421","n":"Taller de diseño de packaging","p":8,"k":8,"d":1.0,"r":["DIAG311","DIGI324"]},
 {"c":"DIP428B","n":"Pre práctica (diseño gráfico)","p":8,"k":0,"d":0.5,"r":[]},
-{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"]},
-{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"]},
-{"c":"DIAP514B","n":"Práctica profesional (diseño gráfico)","p":9,"k":20,"d":2.0,"r":[]},
-{"c":"DIAT506B","n":"Taller de título","p":9,"k":52,"d":2.0,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"]},
-{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"]},
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"],"a":1,"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"],"a":1,"co":1},
+{"c":"DIAP514B","n":"Práctica profesional (diseño gráfico)","p":9,"k":20,"d":2.0,"r":[],"co":1},
+{"c":"DIAT506B","n":"Taller de título","p":9,"k":52,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP12","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP13","DIAH215","DIAP214","DIGD212","DIGG211","DIGG213","DIGT212","DILD219","DIAH224","DIAI224B","DIAP224B","DIGD221","DIGM223","DIGT224","DILD229","DIAG311","DIAH318","DIAP314","DIGG314","DIGT313","DIGT316","DIGV312","DISI317","INGL4","DIGD321","DIGF325","DIGI324","DIGT323","DII326","DILD329","DIAH419","DIAM414","DIGP411","DIGS412","DIGT416","DIGT417","DILD419","CAPAC100","DIAH428","DIAI424","DICT426B","DIGA428","DIGD422","DIGG421","DIP428B"],"a":1,"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"],"a":1,"co":1},
 {"c":"DILD556","n":"Créditos extradisciplinares de libre elección","p":10,"k":16,"d":1.0,"r":[]}
 ]},
 {"id":"1401S24B","min":30,"max":60,"ad":3,"tot":506,"cs":[
@@ -490,14 +500,14 @@ const PLANS=[
 {"c":"DIGD422","n":"Motion graphics","p":8,"k":6,"d":1.0,"r":["DIGD321"]},
 {"c":"DIGG421","n":"Taller de diseño de packaging","p":8,"k":8,"d":1.0,"r":["DIAG311","DIGI324"]},
 {"c":"DIP428B","n":"Pre práctica (diseño gráfico)","p":8,"k":0,"d":0.5,"r":[]},
-{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"]},
-{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"]},
-{"c":"DIAP514B","n":"Práctica profesional (diseño gráfico)","p":9,"k":20,"d":2.0,"r":[]},
-{"c":"DIAT506B","n":"Taller de título","p":9,"k":52,"d":2.0,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"]},
-{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"]},
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"],"a":1,"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"],"a":1,"co":1},
+{"c":"DIAP514B","n":"Práctica profesional (diseño gráfico)","p":9,"k":20,"d":2.0,"r":[],"co":1},
+{"c":"DIAT506B","n":"Taller de título","p":9,"k":52,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP12","INGP1","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP13","INGP2","DIAH215","DIAP214","DIGD212","DIGG211","DIGG213","DIGT212","DILD219","INGP3","DIAH224","DIAI224B","DIAP224B","DIGD221","DIGM223","DIGT224","DILD229","DIAG311","DIAH318","DIAP314","DIGG314","DIGT313","DIGT316","DIGV312","DISI317","INGP4","DIGD321","DIGF325","DIGI324","DIGT323","DII326","DILD329","CAPAC100","DIAH419","DIAM414","DIGP411","DIGS412","DIGT416","DIGT417","DILD419","DIAH428","DIAI424","DICT426B","DIGA428","DIGD422","DIGG421","DIP428B"],"a":1,"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAG311","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI224B","DIAI424","DIAM414","DIAP214","DIAP314","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIGA428","DIGD212","DIGD221","DIGD321","DIGD422","DIGF325","DIGG211","DIGG213","DIGG314","DIGG421","DIGI324","DIGM223","DIGP411","DIGS412","DIGT212","DIGT224","DIGT313","DIGT316","DIGT323","DIGT416","DIGT417","DIGV312","DII326","DISI317"],"a":1,"co":1},
 {"c":"DILD556","n":"Créditos extradisciplinares de libre elección","p":10,"k":16,"d":1.0,"r":[]}
 ]},
-{"id":"1401S25B","min":30,"max":60,"ad":3,"tot":510,"cs":[
+{"id":"1401S25B","min":30,"max":60,"ad":3,"tot":498,"cs":[
 {"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":1,"k":0,"d":1.0,"r":[]},
 {"c":"DICO111","n":"Fundamentos del diseño","p":1,"k":14,"d":1.0,"r":[]},
 {"c":"DICO112","n":"Observación y pensamiento sistémico","p":1,"k":8,"d":1.0,"r":[]},
@@ -553,11 +563,11 @@ const PLANS=[
 {"c":"DIGR426","n":"Curso minor 2","p":8,"k":8,"d":1.0,"r":[]},
 {"c":"DITR422","n":"Seminario de investigación","p":8,"k":8,"d":1.0,"r":["DITR222","DITR322"]},
 {"c":"DITR425","n":"Design and entrepreneurship","p":8,"k":8,"d":1.0,"r":["DITR325","INGP5"]},
-{"c":"DIGR501","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DICO111","DICO112","DICO113","DICO114","DICO115","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP12","DIDCP13","DIGR211","DIGR213","DIGR214","DIGR221","DIGR223","DIGR224","DIGR225","DIGR311","DIGR312","DIGR313","DIGR315","DIGR321","DIGR323","DIGR324","DIGR411","DIGR413","DIGR414","DIGR416","DIGR421","DIGR423","DIGR424","DIGR426","DILD219","DILD229","DILD319","DISI329","DITR212","DITR215","DITR222","DITR314","DITR322","DITR325","DITR412","DITR415","DITR422","DITR425","INGP1","INGP2","INGP3","INGP4","INGP5"]},
-{"c":"DIGR512","n":"Portafolio","p":9,"k":8,"d":1.0,"r":["DIGR411"]},
-{"c":"DIGR514","n":"Curso minor 3","p":9,"k":8,"d":1.0,"r":[]},
-{"c":"DIGR515","n":"Práctica profesional","p":9,"k":0,"d":1.0,"r":["DIGR421"]},
-{"c":"DITR513","n":"Estrategia de negocios","p":9,"k":8,"d":1.0,"r":["DICO111","DICO112","DICO113","DICO114","DICO115","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP12","DIDCP13","DIGR211","DIGR213","DIGR214","DIGR221","DIGR223","DIGR224","DIGR225","DIGR311","DIGR312","DIGR313","DIGR315","DIGR321","DIGR323","DIGR324","DIGR411","DIGR413","DIGR414","DIGR416","DIGR421","DIGR423","DIGR424","DIGR426","DILD219","DILD229","DILD319","DISI329","DITR212","DITR215","DITR222","DITR314","DITR322","DITR325","DITR412","DITR415","DITR422","DITR425","INGP1","INGP2","INGP3","INGP4","INGP5"]}
+{"c":"DIGR501","n":"Taller de título","p":9,"k":60,"d":2.0,"r":["CAPAC100","DICO111","DICO112","DICO113","DICO114","DICO115","DIDCP12","INGP1","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP13","INGP2","DIGR211","DIGR213","DIGR214","DILD219","DITR212","DITR215","INGP3","DIGR221","DIGR223","DIGR224","DIGR225","DILD229","DITR222","INGP4","DIGR311","DIGR312","DIGR313","DIGR315","DILD319","DITR314","INGP5","DIGR321","DIGR323","DIGR324","DISI329","DITR322","DITR325","DIGR411","DIGR413","DIGR414","DIGR416","DITR412","DITR415","DIGR421","DIGR423","DIGR424","DIGR426","DITR422","DITR425"],"a":1,"co":1},
+{"c":"DIGR512","n":"Portafolio","p":9,"k":8,"d":1.0,"r":["DIGR411"],"co":1},
+{"c":"DIGR514","n":"Curso minor 3","p":9,"k":8,"d":1.0,"r":[],"co":1},
+{"c":"DIGR515","n":"Práctica profesional","p":9,"k":0,"d":1.0,"r":["DIGR421"],"co":1},
+{"c":"DITR513","n":"Estrategia de negocios","p":9,"k":8,"d":1.0,"r":["DICO111","DICO112","DICO113","DICO114","DICO115","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP12","DIDCP13","DIGR211","DIGR213","DIGR214","DIGR221","DIGR223","DIGR224","DIGR225","DIGR311","DIGR312","DIGR313","DIGR315","DIGR321","DIGR323","DIGR324","DIGR411","DIGR413","DIGR414","DIGR416","DIGR421","DIGR423","DIGR424","DIGR426","DILD219","DILD229","DILD319","DISI329","DITR212","DITR215","DITR222","DITR314","DITR322","DITR325","DITR412","DITR415","DITR422","DITR425","INGP1","INGP2","INGP3","INGP4","INGP5"],"a":1,"co":1}
 ]},
 {"id":"1401S25BA","min":30,"max":60,"ad":3,"tot":580,"cs":[
 {"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":1,"k":0,"d":1.0,"r":[]},
@@ -627,7 +637,7 @@ const PLANS=[
 {"c":"DITR523","n":"Design and entrepreneurship","p":10,"k":8,"d":1.0,"r":["DITR426","INGP5"]},
 {"c":"DIEO524","n":"Proyectos de iluminación","p":10,"k":8,"d":1.0,"r":["DIEO517"]},
 {"c":"DIEO525","n":"Objetos sustentables","p":10,"k":8,"d":1.0,"r":[]},
-{"c":"DITR611A","n":"Taller de título doble mención","p":11,"k":60,"d":1.0,"r":["DICO111","DICO112","DICO113","DICO114","DICO115","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP12","DIDCP13","DIEO316","DIEO317","DIEO326","DIEO327","DIEO417","DIEO418","DIEO427","DIGR211","DIGR213","DIGR214","DIGR221","DIGR223","DIGR224","DIGR225","DIGR311","DIGR312","DIGR313","DIGR315","DIGR321","DIGR323","DIGR324","DIGR411","DIGR413","DIGR414","DIGR421","DIGR423","DIGR424","DILD219","DILD229","DISI329","DITR212","DITR215","DITR222","DITR314","DITR322","DITR412","DITR426","INGP1","INGP2","INGP3","INGP4","INGP5"]}
+{"c":"DITR611A","n":"Taller de título doble mención","p":11,"k":60,"d":1.0,"r":["CAPAC100","DICO111","DICO112","DICO113","DICO114","DICO115","DIDCP12","INGP1","DIDCP11","DICO121","DICO122","DICO123","DICO124","DICO125","INGP2","DIDCP13","DIGR211","DITR212","DIGR213","DIGR214","DITR215","DILD219","INGP3","DIGR221","DITR222","DIGR223","DIGR224","DIGR225","DILD229","INGP4","DIGR311","DIGR312","DIGR313","DITR314","DIEO316","DIEO317","DIGR315","INGP5","DIEO326","DIGR321","DIGR323","DIGR324","DITR322","DIEO327","DISI329","DIGR411","DIGR413","DIGR414","DITR412","DIEO417","DIEO418","DIGR421","DIEO427","DIGR423","DIGR424","DITR426","DITR522"],"a":1,"co":1}
 ]},
 {"id":"1401S25BC","min":30,"max":60,"ad":3,"tot":580,"cs":[
 {"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":1,"k":0,"d":1.0,"r":[]},
@@ -697,7 +707,7 @@ const PLANS=[
 {"c":"DITR523","n":"Design and entrepreneurship","p":10,"k":8,"d":1.0,"r":["DITR426","INGP5"]},
 {"c":"DIID524","n":"Diseño de productos inteligentes","p":10,"k":8,"d":1.0,"r":["DIGR224"]},
 {"c":"DIID525","n":"Diseño de realidades extendidas","p":10,"k":8,"d":1.0,"r":["DIID317"]},
-{"c":"DITR611C","n":"Taller de título doble mención","p":11,"k":60,"d":1.0,"r":["DICO111","DICO112","DICO113","DICO114","DICO115","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP12","DIDCP13","DIGR211","DIGR213","DIGR214","DIGR221","DIGR223","DIGR224","DIGR225","DIGR311","DIGR312","DIGR313","DIGR315","DIGR321","DIGR323","DIGR324","DIGR411","DIGR413","DIGR414","DIGR421","DIGR423","DIGR424","DIID316","DIID317","DIID323","DIID327","DIID417","DIID418","DIID427","DILD219","DILD229","DISI329","DITR212","DITR215","DITR222","DITR314","DITR322","DITR412","DITR426","INGP1","INGP2","INGP3","INGP4","INGP5"]}
+{"c":"DITR611C","n":"Taller de título doble mención","p":11,"k":60,"d":1.0,"r":["CAPAC100","DICO111","DICO112","DICO113","DICO114","DICO115","DIDCP12","INGP1","DIDCP11","DICO121","DICO122","DICO123","DICO124","DICO125","INGP2","DIDCP13","DIGR211","DITR212","DIGR213","DIGR214","DITR215","DILD219","INGP3","DIGR221","DITR222","DIGR223","DIGR224","DIGR225","DILD229","INGP4","DIGR311","DIGR312","DIGR313","DITR314","DIID316","DIID317","DIGR315","INGP5","DIID327","DIGR321","DIGR323","DIGR324","DITR322","DIID323","DISI329","DIGR411","DIGR413","DIGR414","DITR412","DIID417","DIID418","DIGR421","DIID427","DIGR423","DIGR424","DITR426","DITR522"],"a":1,"co":1}
 ]},
 {"id":"1401S25BD","min":30,"max":60,"ad":3,"tot":580,"cs":[
 {"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":1,"k":0,"d":1.0,"r":[]},
@@ -767,7 +777,7 @@ const PLANS=[
 {"c":"DIMG525","n":"Portafolio","p":10,"k":8,"d":1.0,"r":["DIMG418"]},
 {"c":"DITR522","n":"Seminario de investigación","p":10,"k":8,"d":1.0,"r":["DITR222","DITR322"]},
 {"c":"DITR523","n":"Design and entrepreneurship","p":10,"k":8,"d":1.0,"r":["DITR426","INGP5"]},
-{"c":"DITR611D","n":"Taller de título doble mención","p":11,"k":60,"d":1.0,"r":["DICO111","DICO112","DICO113","DICO114","DICO115","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP12","DIDCP13","DIGR211","DIGR213","DIGR214","DIGR221","DIGR223","DIGR224","DIGR225","DIGR311","DIGR312","DIGR313","DIGR315","DIGR321","DIGR323","DIGR324","DIGR411","DIGR413","DIGR414","DIGR421","DIGR423","DIGR424","DILD219","DILD229","DIMG316","DIMG317","DIMG327","DIMG328","DIMG417","DIMG418","DIMG427","DISI329","DITR212","DITR215","DITR222","DITR314","DITR322","DITR412","DITR426","INGP1","INGP2","INGP3","INGP4","INGP5"]}
+{"c":"DITR611D","n":"Taller de título doble mención","p":11,"k":60,"d":1.0,"r":["CAPAC100","DICO111","DICO112","DICO113","DICO114","DICO115","DIDCP12","INGP1","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP13","INGP2","DIGR211","DIGR213","DIGR214","DILD219","DITR212","DITR215","INGP3","DIGR221","DIGR223","DIGR224","DIGR225","DILD229","DITR222","INGP4","DIGR311","DIGR312","DIGR313","DIGR315","DIMG316","DIMG317","DITR314","INGP5","DIGR321","DIGR323","DIGR324","DIMG327","DIMG328","DISI329","DITR322","DIGR411","DIGR413","DIGR414","DIMG417","DIMG418","DITR412","DIGR421","DIGR423","DIGR424","DIMG427","DITR426","DITR522"],"a":1,"co":1}
 ]}
 ];
 /* Periodos impares se dictan el 1° semestre y los pares el 2°.
@@ -775,12 +785,25 @@ const PLANS=[
    'DILD' cubre todos los de libre elección; también puedes poner uno completo, como 'DIGR323'. */
 const AMBOS=['DIAH419', // Investigación cuantitativa y cualitativa
   'DIAH428','DITR422','DITR522', // Seminario de investigación
-  'DILD','ING','CAPAC']; // libre elección, inglés y CAPAC100 (por confirmar)
+  'DILD','ING','CAPAC']; // extradisciplina UDD: libre elección, inglés y CAPAC100
+// Códigos que se pueden cursar por partes (2, 4, 6 u 8 créditos) y, divididos, adelantarse sin límite de periodos
+const DIVIDE=['DILD556'];
+// Artículo 6: la única pendiente permitida es semestral, de hasta 10 créditos y no es una de estas
+const chica=c=>c.k<=10&&c.d<=1&&!/^Taller (gráfico )?V$|^Taller( IV)? integrado|^Seminario de investigación/.test(c.n);
 /*ENGINE*/
 // Término: año*2 + (0 primer semestre, 1 segundo)
 const tCode=t=>`${t>>1}_${t%2+1}`, offered=(c,t)=>AMBOS.some(x=>c.c.startsWith(x))||(c.p+1)%2===t%2;
+// Partes en que se cursa lo pendiente de una asignatura divisible
+function parts(c,o){
+  const T=c.k-(o.ext?.[c.c]||0),a=[];let rest=T;if(!DIVIDE.includes(c.c))return [T];
+  for(const v of o.split?.[c.c]||[T]){if(rest<=0)break;a.push(Math.min(v,rest));rest-=v}
+  while(rest>0){a.push(Math.min(8,rest));rest-=8}
+  return a;
+}
+// Pendientes: q = créditos por cursar, b = código original; la parte n de una dividida se llama CODIGO#n
+const items=(P,done,o)=>P.cs.filter(c=>!done.includes(c.c)).flatMap(c=>parts(c,o).map((q,i,a)=>({...c,c:i?c.c+'#'+i:c.c,b:c.c,q,part:a.length>1?`parte ${i+1} de ${a.length}`:''})));
 function project(P,done,o){
-  const D=new Set(done),pc=c=>(c.k-(o.ext?.[c.c]||0))/Math.max(1,c.d),span=c=>Math.max(1,Math.ceil(c.d));
+  const D=new Set(done),I=items(P,done,o),TT=P.cs.find(c=>/^Taller de título/.test(c.n)),pc=c=>c.q/Math.max(1,c.d),span=c=>Math.max(1,Math.ceil(c.d));
   const kids={},h={};P.cs.forEach(c=>c.r.forEach(x=>(kids[x]??=[]).push(c)));
   const ht=c=>h[c.c]??=span(c)+Math.max(0,...(kids[c.c]||[]).map(ht)); // cadena más larga que depende de c
   P.cs.forEach(ht);
@@ -788,31 +811,33 @@ function project(P,done,o){
   let front=1;for(const p of new Set(P.cs.map(c=>c.p))){const g=P.cs.filter(c=>c.p===p);if(g.filter(c=>D.has(c.c)).length*2>=g.length)front=Math.max(front,p+1)}
   if((front+1)%2!==o.start%2)front++; // se parte del periodo que se dicta en el próximo semestre
   const run=(ord,flex)=>{
-    const fin={},at={},load={},why={};D.forEach(c=>fin[c]=o.start);
-    let pend=P.cs.filter(c=>!D.has(c.c)),t=o.start;
+    const fin={},left={},at={},load={},why={};D.forEach(c=>fin[c]=o.start);I.forEach(c=>left[c.b]=(left[c.b]||0)+1);
+    let pend=I,t=o.start;
     for(;pend.length&&t<o.start+60;t++){
       const low=Math.min(...pend.map(c=>c.p)),w=c=>o.wish[c.c]>=o.start?o.wish[c.c]:0;
+      // Artículo 6: con una sola pendiente chica se inscriben Taller de Título y su 9° semestre, aunque sea de los primeros años
+      const apto=()=>{const m=TT.r.filter(x=>left[x]||!(fin[x]<=t));return !m.length||m.length===1&&chica(P.by[m[0]])};
       const block=c=>{
-        const m=c.r.filter(x=>!(fin[x]<=t));
-        if(m.length)return 'falta '+(m.length>2?`aprobar ${m.length} prerrequisitos`:m.map(x=>P.by[x].n).join(' y '));
-        if(!offered(c,t)&&w(c)!==t)return 'no se dicta ese semestre';
-        if(c.p>low+P.ad)return `supera los ${P.ad} periodos de adelanto`;
+        const m=c.r.filter(x=>left[x]||!(fin[x]<=t));
+        if(m.length&&!(c.a&&m.length===1&&chica(P.by[m[0]])))return 'falta '+(m.length>2?`aprobar ${m.length} prerrequisitos`:m.map(x=>P.by[x].n).join(' y '));
+        if(!offered(c,t))return `se dicta solo el ${c.p%2?1:2}° semestre`;
+        if(c.p>low+P.ad&&!c.part&&!(c.co&&apto()))return `supera los ${P.ad} periodos de adelanto`+(DIVIDE.includes(c.b)?'. Divídela para adelantarla':'');
       };
       const q=pend.filter(c=>!block(c)&&(w(c)?t>=w(c):o.fast||c.p<=front+t-o.start||flex&&AMBOS.some(x=>c.c.startsWith(x)))).sort((a,b)=>(w(b)>0)-(w(a)>0)||ord(a,b));
       for(const c of q){
         const ts=[...Array(span(c)).keys()].map(i=>t+i);
         if(ts.some(x=>(load[x]||0)+pc(c)>P.max))continue;
-        ts.forEach(x=>load[x]=(load[x]||0)+pc(c));at[c.c]=t;fin[c.c]=t+span(c);
+        ts.forEach(x=>load[x]=(load[x]||0)+pc(c));at[c.c]=t;left[c.b]--;fin[c.b]=Math.max(fin[c.b]||0,t+span(c));
       }
       pend.forEach(c=>{if(w(c)===t&&at[c.c]==null)why[c.c]=block(c)||`se superan los ${P.max} créditos`});
       pend=pend.filter(c=>at[c.c]==null);
     }
-    return {at,load,why,end:Math.max(o.start-1,...Object.keys(at).map(c=>fin[c]-1))};
+    return {at,load,why,cs:I,bad:Object.keys(why).length,end:Math.max(o.start-1,...I.filter(c=>at[c.c]!=null).map(c=>at[c.c]+span(c)-1))};
   };
   // Se prefiere el orden de la malla; las alternativas solo se usan si acortan la carrera
   const A=(x,y)=>x.p-y.p||h[y.c]-h[x.c]||y.k-x.k,B=(x,y)=>h[y.c]-h[x.c]||x.p-y.p||y.k-x.k;
   const am=c=>+AMBOS.some(x=>c.c.startsWith(x)),C=(x,y)=>am(x)-am(y)||A(x,y); // lo que se dicta siempre puede esperar
-  return [run(A),run(C),run(B),run(A,true),run(C,true),run(B,true)].reduce((a,b)=>b.end<a.end?b:a);
+  return [run(A),run(C),run(B),run(A,true),run(C,true),run(B,true)].reduce((a,b)=>b.bad<a.bad||b.bad===a.bad&&b.end<a.end?b:a);
 }
 /*END*/
 {
@@ -841,39 +866,44 @@ function grid(){
   $('grid').innerHTML=[...Array(n)].map((_,i)=>{const g=P.cs.filter(c=>c.p===i+1);
     return `<div class="col"><h3>Periodo ${i+1} <small>${g.reduce((s,c)=>s+c.k,0)} cr.</small></h3><button class="all" data-p="${i+1}"></button>${g.map(c=>`<button class="c" id="c-${c.c}" data-c="${c.c}"><b>${esc(c.n)}</b><span><em></em> · ${c.k} cr.</span></button>`).join('')}</div>`}).join('');
   $('sc').scrollLeft=0;
-  $('rules').textContent=`Tu plan permite entre ${P.min} y ${P.max} créditos por semestre. Los periodos impares se dictan el 1° semestre y los pares el 2°, con algunas excepciones. Si mueves una asignatura, el resto se reordena.`;
+  $('rules').textContent=`El plan de estudios permite mínimo ${P.min} y máximo ${P.max} créditos por semestre. Las asignaturas se dictan exclusivamente en el 1° semestre o en el 2° semestre, con algunas excepciones. Si mueves una asignatura, el resto se reordena.`;
+  $('dv').textContent=P.by.DILD556?' DILD556 se puede dividir en partes de 2, 4, 6 u 8 créditos y adelantar.':'';
   $('fh').textContent=`Usa los créditos libres para tomar ramos hasta ${P.ad} periodos más arriba.`;
 }
-function reqText(c){return !c.r.length?'Sin prerrequisitos':c.r.length>6?`Requiere ${c.r.length} asignaturas anteriores`:'Requiere '+c.r.map(x=>P.by[x].n).join(', ')}
+function reqText(c){return /^Taller de título/.test(c.n)?'Requiere todo aprobado hasta 4° año (Artículo 6)':!c.r.length?'Sin prerrequisitos':c.r.length>6?`Requiere ${c.r.length} asignaturas anteriores`:'Requiere '+c.r.map(x=>P.by[x].n).join(', ')}
+const when=c=>[...new Set(R.cs.filter(x=>x.b===c.c).map(x=>R.at[x.c]))].sort().map(tCode).join(' y ');
 function draw(){
   const D=new Set(S.done);R=project(P,S.done,S);
-  for(const c of P.cs){const e=$('c-'+c.c),ok=D.has(c.c);e.setAttribute('aria-pressed',ok);e.className='c'+(ok?'':' s'+sc(R.at[c.c]));e.querySelector('em').textContent=ok?'✓':tCode(R.at[c.c])}
+  for(const c of P.cs){const e=$('c-'+c.c),ok=D.has(c.c);e.setAttribute('aria-pressed',ok);e.className='c'+(ok?'':' s'+sc(R.at[c.c]));e.querySelector('em').textContent=ok?'✓':when(c)}
   document.querySelectorAll('.all').forEach(b=>b.textContent=P.cs.filter(c=>c.p==b.dataset.p).every(c=>D.has(c.c))?'Desmarcar todo':'Marcar todo');
   const ap=P.cs.filter(c=>D.has(c.c)),k=P.cs.reduce((s,c)=>s+got(c),0),E=entry(),left=P.cs.length-ap.length;
   $('ent').textContent=`Ingresaste a la carrera el ${E.y}.`+(E.bad?` Tu plan es de ${E.p}: revisa que sea el correcto.`:'');
-  $('nums').innerHTML=[[left?tCode(R.end):'Listo',left?'semestre de término':'plan completo'],[`${k} de ${P.tot}`,'créditos aprobados'],[left,'asignaturas pendientes'],[R.end-S.start+1,'semestres por delante']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('nums').innerHTML=[[left?tCode(R.end):'Listo',left?'semestre de término':'plan completo'],[left,'asignaturas pendientes'],[R.end-S.start+1,'semestres por delante']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('apr').innerHTML=`<b>${k} de ${P.tot}</b> créditos aprobados`;
   $('tc').innerHTML=terms().map(t=>{const L=R.load[t]||0;return `<tr><td><span class="pill s${sc(t)}">${tCode(t)}</span><td>${L}<td>${L<P.min?`<span class="low">Bajo el mínimo de ${P.min}</span>`:'Dentro del rango'}`}).join('')||'<tr><td colspan="3">Sin semestres pendientes.';
   const X=P.cs.filter(c=>c.c.startsWith('DILD'));
   const fx=document.activeElement?.id;
   $('tx').innerHTML=X.map(c=>`<tr><td>${c.c}<td><input type="number" id="x-${c.c}" data-x="${c.c}" min="0" max="${c.k}" value="${got(c)}" aria-label="Créditos aprobados ${c.c}"><td>${c.k}<td>${got(c)>=c.k?'<b>Listo</b>':`Faltan ${c.k-got(c)}`}`).join('');
   if(fx?.startsWith('x-'))$(fx)?.focus({preventScroll:true});
-  const miss=new Set(),bad=ap.filter(c=>c.r.some(x=>!D.has(x)&&miss.add(x)));
+  const miss=new Set(),bad=ap.filter(c=>{const m=c.r.filter(x=>!D.has(x));if(c.a&&m.length===1&&chica(P.by[m[0]]))return false;m.forEach(x=>miss.add(x));return m.length});
   $('inc').innerHTML=bad.length?`<div class="alert"><span>${bad.length===1?`Marcaste ${esc(bad[0].n)}`:`Marcaste ${bad.length} asignaturas`} sin ${miss.size===1?`su prerrequisito ${esc(P.by[[...miss][0]].n)}`:`${miss.size} de sus prerrequisitos`}.</span><button class="btn" id="fix">Marcar también ${miss.size===1?'el prerrequisito':'los prerrequisitos'}</button></div>`:'';
   $('undo').disabled=!hist.length;$('clr').disabled=!ap.length;
   $('st').innerHTML=[...Array(9)].map((_,i)=>{const t=dy-1+i;return `<option value="${t}"${t===S.start?' selected':''}>${tCode(t)}</option>`}).join('');
   $('fast').checked=S.fast;
   const foc=document.activeElement?.id;
   let h='';
-  for(let t=S.start;t<=R.end;t++){
-    const L=R.load[t]||0,cs=P.cs.filter(c=>R.at[c.c]===t),co=P.cs.filter(c=>c.d>1&&R.at[c.c]<t&&t<R.at[c.c]+c.d);
-    h+=`<article class="t s${sc(t)}"><div><h3>${tCode(t)}</h3><div class="load"><i style="width:${L/P.max*100}%"></i></div><p>${L} de ${cr(P.max)}</p>${L<P.min?`<p class="low">Bajo el mínimo de ${P.min}. Consulta a tu coordinación.</p>`:''}</div><ul>`
-    +co.map(c=>`<li><span><b>${esc(c.n)}</b><small>Asignatura anual, continúa. ${c.k/c.d} créditos este semestre</small></span></li>`).join('')
-    +cs.map(c=>{const w=S.wish[c.c]>=S.start?S.wish[c.c]:0;let o=`<option value="0">${w?'Volver a automático':'Mover a…'}</option>`;for(let x=S.start;x<=R.end+2;x++)o+=`<option value="${x}"${x===w?' selected':''}>${tCode(x)}</option>`;
-      return `<li><span><b>${esc(c.n)}</b><small>${c.c}, ${c.d>1?`anual, ${cr(c.k)} en total`:cr(c.k)}${c.d<1?', medio semestre':''}. ${esc(reqText(c))}</small>${!offered(c,t)?`<span class="low">Normalmente se dicta el ${c.p%2?1:2}° semestre. Confirma con tu coordinadora.</span>`:''}${R.why[c.c]?`<span class="low">No cabe en ${tCode(w)}: ${esc(R.why[c.c])}.</span>`:''}</span><select id="m-${c.c}" data-m="${c.c}" aria-label="Mover ${esc(c.n)}">${o}</select></li>`}).join('')
-    +(!cs.length&&!co.length?'<li>Sin asignaturas este semestre.</li>':'')+'</ul></article>';
+  if(left)for(let t=S.start;t<=R.end+2;t++){
+    const L=R.load[t]||0,cs=R.cs.filter(c=>R.at[c.c]===t),co=R.cs.filter(c=>c.d>1&&R.at[c.c]<t&&t<R.at[c.c]+c.d),ex=t>R.end;
+    h+=`<article class="t s${sc(t)}${ex?' ex':''}" data-t="${t}"><div class="th"><h3>${tCode(t)}</h3><p>${ex?'Sin asignaturas':`${L} de ${cr(P.max)}`}</p></div>${!ex&&L<P.min?`<p class="low">Bajo el mínimo de ${P.min}. Consulta a tu coordinadora.</p>`:''}<ul>`
+    +co.map(c=>`<li><b>${esc(c.n)}</b><small>Asignatura anual, continúa. ${c.q/c.d} créditos este semestre</small></li>`).join('')
+    +cs.map(c=>{const w=S.wish[c.c]>=S.start?S.wish[c.c]:0,tt=/^Taller de título/.test(c.n);let o=`<option value="">Mover a…</option>${w?'<option value="0">Volver a automático</option>':''}`;
+      for(let x=S.start;x<=R.end+2;x++)if(x!==t&&offered(c,x))o+=`<option value="${x}">${tCode(x)}</option>`;
+      const T=c.k-(S.ext[c.b]||0),V=DIVIDE.includes(c.b)?[...new Set([2,4,6,8,c.q,T])].filter(v=>v<=T).sort((a,b)=>a-b):[];
+      return `<li class="k" data-k="${c.c}"><i class="grip" aria-hidden="true"></i><b>${esc(c.n)}</b><small>${c.b}, ${c.d>1?`anual, ${cr(c.q)} en total`:cr(c.q)}${c.d<1?', medio semestre':''}${c.part?', '+c.part:''}. ${esc(reqText(c))}</small>${tt?'<small>Para rendir el Examen de Título debes tener aprobadas la Práctica Profesional y las demás asignaturas del 9° semestre.</small>':''}${R.why[c.c]?`<span class="low">No cabe en ${tCode(w)}: ${esc(R.why[c.c])}.</span>`:''}<span class="ctl"><select id="m-${c.c}" data-m="${c.c}" aria-label="Mover ${esc(c.n)}${c.part?', '+c.part:''}">${o}</select>${V.length>1?`<select id="d-${c.c}" data-d="${c.c}" aria-label="Créditos que cursas en ${tCode(t)}">${V.map(v=>`<option value="${v}"${v===c.q?' selected':''}>${v===T?`Todo (${v})`:`${v} cr.`}</option>`).join('')}</select>`:''}</span></li>`}).join('')
+    +'</ul></article>';
   }
   $('out').innerHTML=h||'<p>No te quedan asignaturas pendientes.</p>';fit();
-  if(foc?.startsWith('m-'))$(foc)?.focus({preventScroll:true});
+  if(/^[md]-/.test(foc||''))$(foc)?.focus({preventScroll:true});
 }
 const terms=()=>[...Array(Math.max(0,R.end-S.start+1))].map((_,i)=>S.start+i);
 // Ajusta la malla para que banner y malla completa quepan en una pantalla
@@ -886,11 +916,11 @@ function fit(){
 }
 addEventListener('resize',fit);document.fonts?.ready.then(fit);
 function save(){db.set(key(),S);db.set('malla:ultimo',{num:S.num,plan:P.id});draw()}
-function act(f){hist.push(JSON.stringify({done:S.done,wish:S.wish,ext:S.ext}));f();save()}
+function act(f){hist.push(JSON.stringify({done:S.done,wish:S.wish,ext:S.ext,split:S.split}));f();save()}
 function show(on){document.body.classList.toggle('on',on);$('app').hidden=$('sum').hidden=$('ent').hidden=$('wipe').hidden=!on;$('pre').hidden=$('go').hidden=on}
 function open(num,plan,given){
   const old=S;P=PLANS.find(p=>p.id===plan);
-  const base={num,done:[],wish:{},ext:{},start:dy,fast:false},sv=given||db.get(`malla:${num}:${plan}`);
+  const base={num,done:[],wish:{},ext:{},split:{},start:dy,fast:false},sv=given||db.get(`malla:${num}:${plan}`);
   S={...base,...sv};hist=[];
   if(!sv&&old&&old.num===num){S={...S,start:old.start,fast:old.fast,done:old.done.filter(c=>P.by[c])};if(S.done.length)say(`Se mantuvieron ${S.done.length} asignaturas con el mismo código.`)}
   S.done=S.done.filter(c=>P.by[c]);if(S.start<dy-1)S.start=dy;
@@ -921,15 +951,51 @@ function rel(e){
 $('grid').addEventListener('pointerover',rel);$('grid').addEventListener('focusin',rel);$('grid').addEventListener('pointerleave',rel);
 $('inc').addEventListener('click',e=>{if(e.target.id==='fix')act(()=>{const s=new Set(S.done),go=c=>P.by[c].r.forEach(x=>{if(!s.has(x)){s.add(x);go(x)}});[...s].forEach(go);S.done=[...s]})});
 $('undo').onclick=()=>{if(hist.length){Object.assign(S,JSON.parse(hist.pop()));save()}};
-$('clr').onclick=()=>{act(()=>{S.done=[];S.wish={};S.ext={}});say('Marcas borradas. Puedes deshacer.')};
+$('clr').onclick=()=>{act(()=>{S.done=[];S.wish={};S.ext={};S.split={}});say('Marcas borradas. Puedes deshacer.')};
 $('st').onchange=e=>{S.start=+e.target.value;save()};
 $('fast').onchange=e=>{S.fast=e.target.checked;save()};
 $('tx').addEventListener('change',e=>{const c=P.by[e.target.dataset.x];if(c)act(()=>{const v=Math.max(0,Math.min(c.k,Math.round(+e.target.value)||0));S.done=S.done.filter(x=>x!==c.c);S.ext={...S.ext};delete S.ext[c.c];if(v>=c.k)S.done.push(c.c);else if(v)S.ext[c.c]=v})});
-$('out').addEventListener('change',e=>{const c=e.target.dataset.m;if(c)act(()=>{const w={...S.wish};if(+e.target.value)w[c]=+e.target.value;else delete w[c];S.wish=w})});
+// Mueve una asignatura solo si cabe en ese semestre; si no, explica por qué
+const tryAt=(c,t)=>{const r=project(P,S.done,{...S,wish:{...S.wish,[c]:t}});return r.at[c]===t?'':r.why[c]||'no cabe en ese semestre'};
+function move(c,t){
+  const x=R.cs.find(x=>x.c===c),no=t&&tryAt(c,t),end=R.end;if(!x)return;
+  if(no){draw();say(`${x.n} no se puede mover a ${tCode(t)}: ${no}.`);return}
+  act(()=>{const w={...S.wish};if(t)w[c]=t;else delete w[c];S.wish=w});
+  say(t?`${x.n} quedó en ${tCode(t)}.${R.end!==end?` Tu semestre de término ahora es ${tCode(R.end)}.`:''}`:`${x.n} volvió a su semestre automático.`);
+}
+// Cambia los créditos de una parte; lo que falta o sobra se ajusta en las demás
+function divide(id,v){
+  const x=R.cs.find(c=>c.c===id),b=x.b,i=+(id.split('#')[1]||0),a=parts(P.by[b],S),T=a.reduce((s,n)=>s+n,0);let rest=T-v;const out=[];
+  a.forEach((q,j)=>{if(j===i)out.push([j,v]);else if(rest>0){const n=Math.min(q,rest);out.push([j,n]);rest-=n}});
+  for(let j=a.length;rest>0;j++){const n=Math.min(8,rest);out.push([j,n]);rest-=n}
+  act(()=>{const w={...S.wish};a.forEach((_,j)=>delete w[j?b+'#'+j:b]);out.forEach(([j],n)=>{const o=S.wish[j?b+'#'+j:b];if(o)w[n?b+'#'+n:b]=o});S.wish=w;S.split={...S.split,[b]:out.map(o=>o[1])}});
+  say(out.length>1?`${b} quedó en ${out.length} partes: ${out.map(o=>o[1]).join(', ')} créditos. Arrástralas al semestre que quieras.`:`${b} quedó en una sola parte.`);
+}
+$('out').addEventListener('change',e=>{const {m,d}=e.target.dataset;if(m&&e.target.value!=='')move(m,+e.target.value);if(d)divide(d,+e.target.value)});
+// Arrastrar: con el mouse desde cualquier parte de la tarjeta, con el dedo desde el asa
+let dr=null;
+const over=()=>{const a=document.elementFromPoint(dr.x,dr.y)?.closest('.t');if(a===dr.col)return;dr.col?.classList.remove('in');dr.col=a;a?.classList.add('in');
+  const t=a&&+a.dataset.t;dr.g.lastChild.textContent=!a||t===dr.from?'Suéltala en otro semestre':dr.no[t]?`${tCode(t)}: ${dr.no[t]}`:`Soltar en ${tCode(t)}`};
+const roll=()=>{if(!dr?.g)return;const z=90,v=dr.y<z?dr.y-z:dr.y>innerHeight-z?dr.y-innerHeight+z:0;if(v){scrollBy(0,v/5);over()}dr.raf=requestAnimationFrame(roll)};
+const stop=()=>{if(!dr)return;cancelAnimationFrame(dr.raf);dr.g?.remove();dr.li.classList.remove('drag');$('out').classList.remove('dragging');document.querySelectorAll('.t').forEach(a=>a.classList.remove('no','in'));dr=null};
+$('out').addEventListener('pointerdown',e=>{
+  const li=e.target.closest('.k');if(!li||e.button||e.target.closest('select')||e.pointerType!=='mouse'&&!e.target.closest('.grip'))return;
+  stop();dr={li,c:li.dataset.k,from:+li.closest('.t').dataset.t,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId,no:{}};if(e.pointerType==='mouse')e.preventDefault();
+});
+addEventListener('pointermove',e=>{
+  if(!dr||e.pointerId!==dr.id)return;dr.x=e.clientX;dr.y=e.clientY;
+  if(!dr.g){if(Math.hypot(dr.x-dr.x0,dr.y-dr.y0)<6)return;
+    const g=dr.g=document.createElement('div');g.className='ghost';g.append(Object.assign(document.createElement('b'),{textContent:R.cs.find(c=>c.c===dr.c).n}),document.createElement('span'));document.body.append(g);
+    dr.li.classList.add('drag');$('out').classList.add('dragging');
+    document.querySelectorAll('.t').forEach(a=>{const t=+a.dataset.t;if(t!==dr.from&&(dr.no[t]=tryAt(dr.c,t)))a.classList.add('no')});dr.col=null;dr.g.lastChild.textContent='Suéltala en otro semestre';roll()}
+  dr.g.style.transform=`translate(${Math.min(dr.x+12,innerWidth-250)}px,${dr.y+12}px)`;over();
+});
+addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.id)return;const {g,col,c,from}=dr;stop();if(g&&col&&+col.dataset.t!==from)move(c,+col.dataset.t)});
+addEventListener('pointercancel',stop);addEventListener('keydown',e=>e.key==='Escape'&&stop());
 $('wipe').onclick=()=>{PLANS.forEach(p=>db.del(`malla:${S.num}:${p.id}`));db.del('malla:ultimo');S=null;hist=[];$('num').value='';$('pl').value='';show(false);mini();scrollTo(0,0);say('Datos borrados de este navegador.')};
 $('copy').onclick=async()=>{
   let s=`Proyección de malla\nAlumno ${S.num}, plan ${label(P)}\nIngreso ${entry().y}, término proyectado ${tCode(R.end)}\nAprobadas: ${S.done.length} de ${P.cs.length} asignaturas\n`;
-  for(let t=S.start;t<=R.end;t++)s+=`\n${tCode(t)} (${R.load[t]||0} créditos)\n`+P.cs.filter(c=>R.at[c.c]<=t&&t<R.at[c.c]+Math.max(1,c.d)).map(c=>`- ${c.c} ${c.n}${R.at[c.c]<t?' (continúa)':''}\n`).join('');
+  for(let t=S.start;t<=R.end;t++)s+=`\n${tCode(t)} (${R.load[t]||0} créditos)\n`+R.cs.filter(c=>R.at[c.c]<=t&&t<R.at[c.c]+Math.max(1,c.d)).map(c=>`- ${c.b} ${c.n}${c.part?` (${c.q} créditos, ${c.part})`:''}${R.at[c.c]<t?' (continúa)':''}\n`).join('');
   s+='\n'+notes().join('\n')+'\n';
   try{await navigator.clipboard.writeText(s);say('Proyección copiada.')}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();say(ok?'Proyección copiada.':'No se pudo copiar en este navegador.')}
 };
@@ -949,7 +1015,7 @@ function makePDF(){
     P.cs.filter(c=>c.p===i+1).forEach((c,j)=>{const y=37+j*(ch+g),ok=S.done.includes(c.c),t=R.at[c.c];
       d.setFillColor(...(ok?B:RGB[sc(t)]));d.roundedRect(x,y,cw,ch,.8,.8,'F');d.setTextColor(...(ok?[255,255,255]:[20,22,43]));
       d.setFont('helvetica','normal');let z=7,L;do{d.setFontSize(z);L=d.splitTextToSize(c.n,cw-2.4);z-=.25}while(L.length*(z+.25)*.39>ch-4.6&&z>4.5);
-      d.text(L,x+1.2,y+3,{lineHeightFactor:1.1});tx(`${ok?'Aprobada':tCode(t)} · ${c.k} cr.`,x+1.2,y+ch-1.2,6.5,true)})}
+      d.text(L,x+1.2,y+3,{lineHeightFactor:1.1});tx(`${ok?'Aprobada':when(c)} · ${c.k} cr.`,x+1.2,y+ch-1.2,ok||when(c).length<17?6.5:5.2,true)})}
   d.setTextColor(90,93,117);tx('Azul: asignatura aprobada, según lo declarado por el estudiante. Otros colores: semestre en que se proyecta cursarla.',m,H-6,8);
   // resumen
   d.addPage();d.setTextColor(20,22,43);let y=16;const lw=88;
@@ -962,14 +1028,14 @@ function makePDF(){
   // semestres en dos columnas
   const cx=[m+lw+10,m+lw+10+92],bw=86;let c=0,yy=16;
   const next=()=>{if(++c>1){d.addPage();c=0;cx[0]=m;cx[1]=m+145}yy=16};
-  for(const t of T){const cs=P.cs.filter(q=>R.at[q.c]<=t&&t<R.at[q.c]+dur(q)),h=9+cs.length*4.7;if(yy+h>H-10&&yy>16)next();
+  for(const t of T){const cs=R.cs.filter(q=>R.at[q.c]<=t&&t<R.at[q.c]+dur(q)),h=9+cs.length*4.7;if(yy+h>H-10&&yy>16)next();
     d.setFillColor(...RGB[sc(t)]);d.roundedRect(cx[c],yy-4.4,bw,6.4,.8,.8,'F');d.setTextColor(20,22,43);tx(tCode(t),cx[c]+2,yy,10,true);tx(cr(R.load[t]||0),cx[c]+bw-2,yy,9,false,{align:'right'});yy+=6.2;
-    cs.forEach(q=>{let z=8;const s=q.n+(R.at[q.c]<t?' (continúa)':q.d>1?' (anual)':'');tx(q.c,cx[c]+2,yy,7.5);d.setFont('helvetica','normal');for(;z>5;z-=.25){d.setFontSize(z);if(d.getTextWidth(s)<bw-32)break}tx(s,cx[c]+20,yy,z);tx(`${(q.k-(S.ext[q.c]||0))/dur(q)} cr.`,cx[c]+bw-2,yy,7.5,false,{align:'right'});yy+=4.7});yy+=5.5}
+    cs.forEach(q=>{let z=8;const s=q.n+(R.at[q.c]<t?' (continúa)':q.d>1?' (anual)':q.part?` (${q.part})`:'');tx(q.b,cx[c]+2,yy,7.5);d.setFont('helvetica','normal');for(;z>5;z-=.25){d.setFontSize(z);if(d.getTextWidth(s)<bw-32)break}tx(s,cx[c]+20,yy,z);tx(`${q.q/dur(q)} cr.`,cx[c]+bw-2,yy,7.5,false,{align:'right'});yy+=4.7});yy+=5.5}
   // notas y firma
-  const nn=notes();d.setFont('helvetica','normal');d.setFontSize(8);const NL=nn.map(s=>d.splitTextToSize(s,lw)),NH=NL.reduce((a,l)=>a+l.length*3.4+2,0);
+  const nn=notes();d.setFont('helvetica','normal');d.setFontSize(7.5);const NL=nn.map(s=>d.splitTextToSize(s,lw)),NH=NL.reduce((a,l)=>a+l.length*3.1+1.6,0);
   const foot=()=>{const N=d.getNumberOfPages();for(let i=2;i<=N;i++){d.setPage(i);d.setTextColor(90,93,117);tx(`N° ${S.num} · Plan ${P.id} · Página ${i} de ${N}`,W-m,7,7.5,false,{align:'right'})}return d};
-  if(d.getNumberOfPages()===2&&y+NH+44<H){ // caben bajo las tablas
-    y+=8;tx('Notas',m,y,13,true);y+=5.5;NL.forEach(l=>{tx(l,m,y,8);y+=l.length*3.4+2});
+  if(d.getNumberOfPages()===2&&y+NH+40<H){ // caben bajo las tablas
+    y+=8;tx('Notas',m,y,13,true);y+=5.5;NL.forEach(l=>{tx(l,m,y,7.5);y+=l.length*3.1+1.6});
     y=H-24;d.setDrawColor(20,22,43);d.line(m,y,m+lw,y);tx('Javiera Alvear Soto',m,y+5,11,true);tx(['Coordinadora Diseño Gráfico','Facultad de Diseño, Universidad del Desarrollo'],m,y+10,8.5);return foot()}
   d.setFont('helvetica','normal');d.setFontSize(8.5);const LL=nn.map(s=>d.splitTextToSize(s,170)),nh=LL.reduce((a,l)=>a+l.length*4+2.5,0);
   let ny;if(T.length>4||Math.max(y,c?H:yy)+nh+16>H){if(yy+0>H-nh-14||c||d.getNumberOfPages()===2){d.addPage();ny=20}else ny=H-nh-6}else ny=H-nh-6;
