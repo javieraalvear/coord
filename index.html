@@ -155,7 +155,7 @@ footer{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-cont
 <label>Próximo semestre que inscribes<select id="st"></select></label>
 </div><div id="out"></div></section>
 <section class="band" id="fin"><div class="head"><div><h2>Guarda tu proyección</h2><p class="ins">El PDF reúne tu malla, los créditos y las asignaturas de cada semestre.</p></div><div class="acts"><button id="pdf">Exportar PDF</button><button class="btn" id="copy">Copiar como texto</button></div></div>
-<div class="cons" id="cons" hidden><div><h3>Envía tu PDF a tu coordinadora</h3><p class="ins">Se abrirá un formulario. Inicia sesión con tu correo institucional, copia estos datos y sube el PDF que acabas de descargar.</p><dl id="envd"></dl></div><a id="env" target="_blank" rel="noopener">Abrir formulario</a></div>
+<div class="cons" id="cons" hidden><div><h3>Envía tu proyección a tu coordinadora</h3><p class="ins">Se abrirá un formulario con estos datos y un enlace a tu proyección ya escritos. Inicia sesión con tu correo institucional, marca que aceptas y presiona Enviar.</p><dl id="envd"></dl></div><a id="env" target="_blank" rel="noopener">Abrir formulario</a></div>
 <div class="notes"><div id="notes"><p>* El curso se dicta siempre y cuando se cumpla con el mínimo de estudiantes para impartir el ramo.</p><p>** Proyección basada en el Plan de Estudios vigente a la fecha de elaboración. Podría sufrir modificaciones producto de cambios a la normativa, reglamentación institucional e implementación de nuevas asignaturas en Malla de Diseño, 2027.</p><p>*** ESTA PROYECCIÓN SUFRIRÁ MODIFICACIONES EN EL CASO DE QUE EL ESTUDIANTE REPRUEBE ALGUNA ASIGNATURA.</p></div>
 <div class="sig"><b>Javiera Alvear Soto</b>Coordinadora Diseño Gráfico<br>Facultad de Diseño</div></div></section>
 </main>
@@ -1084,9 +1084,9 @@ function makePDF(){
   const sx=205;d.setDrawColor(20,22,43);d.line(sx,n0+4,W-m,n0+4);tx('Javiera Alvear Soto',sx,n0+10,11,true);tx(['Coordinadora Diseño Gráfico','Facultad de Diseño'],sx,n0+15.5,9);
   return foot();
 }
-// Formulario institucional donde el estudiante sube su PDF. Si se usa el enlace rellenado de Forms,
+// Formulario institucional donde el estudiante envía su proyección. Con el enlace rellenado de Forms,
 // {alumno}, {plan}, {termino} y {enlace} se reemplazan por los datos de la proyección.
-const FORMULARIO='https://forms.cloud.microsoft/r/g2bmYEq8iA';
+const FORMULARIO='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=J4nXtdAlqUSDcNhuV8e6ljaB75C1I5JGsU_6byo4dwRUM0wzSUlHRzFRMldQUzNGWEIzWTcxNjJBSi4u&rda6fe80e25a0401685f9f99657b4b4ca=%7Balumno%7D&r99c7723abf0048149aba448c4e200bf7=%7Bplan%7D&r757b645c9c97443a86c709e3a63f47fe=%7Btermino%7D&ra5db1e7b6c3e43d4b447be706acca61a=%7Benlace%7D';
 // Enlace que reproduce la proyección completa: los datos van tras el # y no se envían a ningún servidor
 const enlace=()=>{let m=0n;P.cs.forEach((c,i)=>{if(S.done.includes(c.c))m|=1n<<BigInt(i)});
   return 'https://javieraalvear.github.io/coord/#p='+btoa(JSON.stringify([S.num,P.id,m.toString(36),S.start,S.ext,S.wish,S.split])).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
@@ -1099,10 +1099,10 @@ function deEnlace(){
       split:Object.fromEntries(Object.entries(split||{}).filter(([c,v])=>ok(c)&&Array.isArray(v)&&v.every(n=>Number.isInteger(n)&&n>0)))});
     say('Abriste una proyección enviada por enlace.');return true}catch{ver=false;return false}
 }
-function ofrecer(name){
+function ofrecer(){
   const v={alumno:S.num,plan:P.id,termino:S.done.length<P.cs.length?tCode(R.end):'Plan completo',enlace:enlace()};
   $('env').href=FORMULARIO.replace(/(?:\{|%7B)(alumno|plan|termino|enlace)(?:\}|%7D)/gi,(_,k)=>encodeURIComponent(v[k.toLowerCase()]));
-  $('envd').innerHTML=[['Número de alumno',v.alumno],['Plan de estudios',v.plan],['Semestre de término',v.termino],['Archivo',name]].map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('');
+  $('envd').innerHTML=[['Número de alumno',v.alumno],['Plan de estudios',v.plan],['Semestre de término',v.termino]].map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('');
   $('cons').hidden=false;$('cons').scrollIntoView({block:'nearest'});
 }
 const dl=window.claude?.use?.('downloads');
@@ -1110,9 +1110,9 @@ $('pdf').onclick=async()=>{
   if(!window.jspdf){say('No se pudo cargar el generador de PDF. Revisa tu conexión y recarga la página.');return}
   const name=`proyeccion-malla-${S.num}-${P.id}.pdf`;
   try{const d=makePDF();
-    if(!dl){d.save(name);say('PDF generado.');ofrecer(name);return}
+    if(!dl){d.save(name);say('PDF generado.');ofrecer();return}
     const x=await dl;if(!x){say('Esta vista no permite descargar. Usa «Copiar como texto».');return}
-    await x.save({filename:name,data:d.output('blob')});say('PDF generado.');ofrecer(name)
+    await x.save({filename:name,data:d.output('blob')});say('PDF generado.');ofrecer()
   }catch(e){console.error(e);say('No se guardó el PDF. Inténtalo de nuevo.')}
 };
 mini();
