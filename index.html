@@ -8,8 +8,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#12131c);--ink:light-dark(#14162b,#f3f4f8);--soft:light-dark(#5b5d6e,#abaebd);--line:light-dark(#d5d6dd,#3c3f50);--ok:light-dark(#f5f5f8,#1c1e2a);--okink:light-dark(#9699a7,#6b6f82);--tint:light-dark(#f4f5f4,#1a1c27);--warn:light-dark(#b3123f,#ff9fb6);--main:#00f694;--k:#14162b;--mut:#14162bc4}
 /* color por tipo de asignatura: gráfico, comunes, extradisciplina y segunda mención */
 /* relleno suave: el porcentaje de cada color se compensa para que los tres pesen parecido */
-.ag{--s:#00f694;--p:24%}.ac0{--s:#f5f527;--p:34%}.ax{--s:#2746f5;--p:13%}.am{--s:#c9a6ff;--p:26%}
-.ag,.ac0,.ax,.am{--f:color-mix(in srgb,var(--s) var(--p),var(--bg))}
+.ag{--s:#00f694;--p:52%}.ac0{--s:#f5f527;--p:66%}.ax{--s:#2746f5;--p:36%}.amA{--s:#ff8544;--p:52%}.amC{--s:#0080ff;--p:40%}.amD{--s:#ff96e2;--p:62%}
+.ag,.ac0,.ax,.amA,.amC,.amD{--f:color-mix(in srgb,var(--s) var(--p),var(--bg))}
 h1,h2,h3,.big,#nums b,#apr b{font-family:Gabarito,"Schibsted Grotesk",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -48,13 +48,13 @@ form button,#pdf{height:54px;border:0;border-radius:27px;background:var(--k);col
 #malla .head{margin-bottom:5px;flex-wrap:nowrap;align-items:center}#malla .btn{min-height:40px;white-space:nowrap}
 #malla h2{margin:0;font-size:clamp(22px,1.9vw,28px)}
 .scroll{padding:4px;margin:0 -4px}
-.col{display:flex;flex-direction:column;gap:4px}
+.col{display:flex;flex-direction:column;gap:.36em}
 .col h3{font-size:clamp(12px,.98vw,14px);letter-spacing:-.01em;margin:0;line-height:1.2;white-space:nowrap}
 .col small{font-size:.86em;font-weight:400;color:var(--soft)}
 .duo{grid-column:span 2;display:flex;flex-direction:column;gap:4px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.two.rest{align-items:start}
 .duo>.c{flex:0 0 auto}span.all{background:none}
 .all{min-height:24px;border:0;background:var(--tint);border-radius:12px;font-size:12px;font-weight:500;padding:0 4px}
-.c{flex:0 0 auto;display:flex;flex-direction:column;gap:1px;padding:3px 7px 4px;text-align:left;border:0;border-radius:8px;background:var(--f,var(--tint));color:var(--ink);font-size:inherit;line-height:1.14;hyphens:auto;overflow-wrap:break-word;transition:transform .15s}
+.c{flex:0 0 auto;display:flex;flex-direction:column;gap:1px;padding:.36em .56em .42em;text-align:left;border:0;border-radius:.64em;background:var(--f,var(--tint));color:var(--ink);font-size:inherit;line-height:1.2;hyphens:auto;overflow-wrap:break-word;transition:transform .15s}
 @media(hover:hover){.c:hover{transform:rotate(-1.2deg) scale(1.03)}.k:hover{transform:rotate(-.6deg)}}
 .c b{font-weight:500}.c em{font-style:normal;font-weight:800}
 .c[aria-pressed=true]{background:var(--ok);color:var(--okink)}
@@ -85,14 +85,14 @@ form button,#pdf{height:54px;border:0;border-radius:27px;background:var(--k);col
 .t>div>.low{color:var(--warn);font-weight:500;font-size:13px;display:block;padding:0 4px}.k .low{display:inline-block;margin-top:5px;background:var(--k);color:#fff;font-weight:500;font-size:13px;border-radius:10px;padding:2px 9px}
 .ex .th{border:2px dashed var(--line);border-radius:16px;padding:8px 14px;color:var(--soft)}
 ul{list-style:none;margin:0;padding:0}
-.t li,.an2{position:relative;background:var(--f,var(--bg));color:var(--ink);border-radius:12px;padding:7px 10px 8px 11px;margin-top:5px;font-size:14.5px;line-height:1.25;transition:transform .15s}
+.t li,.an2{position:relative;background:var(--f,var(--bg));color:var(--ink);border-radius:14px;padding:9px 12px 10px 13px;margin-top:6px;font-size:15px;line-height:1.28;transition:transform .15s}
 .k b{font-weight:700;display:block}
-.k small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:12.5px;line-height:1.25;opacity:.82;margin-top:1px}
+.k small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:13px;line-height:1.28;opacity:.85;margin-top:2px}
 .k{cursor:grab;user-select:none;-webkit-user-select:none}.k b{padding-right:24px}
 .grip{position:absolute;right:0;top:0;width:34px;height:34px;touch-action:none;background:radial-gradient(circle,currentColor 1.6px,transparent 2px) center/6px 6px content-box;padding:8px 10px;opacity:.6}
-.ctl{display:flex;gap:5px;margin-top:5px}
-.ar{width:34px;height:26px;border:1.5px solid currentColor;border-radius:13px;background:none;font-size:17px;line-height:1;font-weight:700;opacity:.75}.ar:hover{opacity:1}
-.k select{height:26px;border-radius:13px;flex:1;background:#fff;color:#14162b;border-color:transparent;font-size:14px;padding:0 6px}
+.ctl{display:flex;gap:6px;margin-top:6px}
+.ar{width:38px;height:30px;border:1.5px solid currentColor;border-radius:15px;background:none;font-size:17px;line-height:1;font-weight:700;opacity:.75}.ar:hover{opacity:1}
+.k select{height:30px;border-radius:15px;flex:1;background:#fff;color:#14162b;border-color:transparent;font-size:14px;padding:0 6px}
 .drag{opacity:.35}.dragging,.dragging *{cursor:grabbing!important}
 .t.no{opacity:.4}.t.in{outline-color:var(--ink)}.t.no.in{outline-color:var(--warn);opacity:.7}
 .ghost{position:fixed;left:0;top:0;z-index:6;width:238px;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:16px;padding:11px 14px;font-size:15px;line-height:1.3}.ghost b,.ghost span{display:block}.ghost span{font-size:13px}
@@ -880,8 +880,8 @@ const dur=c=>Math.max(1,c.d),got=c=>S.done.includes(c.c)?c.k:S.ext[c.c]||0;
 const cr=n=>n===1?'1 crédito':n+' créditos';
 $('pl').innerHTML='<option value="">Elige tu plan</option>'+PLANS.map(p=>`<option value="${p.id}">${label(p)}</option>`).join('');
 // Tipo de asignatura, según la malla oficial: g gráfico, c0 comunes, x extradisciplina, m segunda mención
-const area=c=>/^(DILD|ING|DISI|CAPAC|DIDCP)/.test(c.c)?'x':/^(DIEO|DIID|DIMG)/.test(c.c)?'m':/^(Pre práctica|Práctica|Taller de título)/.test(c.n)||/^(DIG|DIAG)/.test(c.c)&&!/^(Curso minor|Gestión de la sost)/.test(c.n)?'g':'c0';
-const AREAS=[['g','Diseño Gráfico'],['c0','Comunes'],['x','Extradisciplina'],['m','Segunda mención']];
+const area=c=>/^(DILD|ING|DISI|CAPAC|DIDCP)/.test(c.c)?'x':/^DIEO/.test(c.c)?'mA':/^DIID/.test(c.c)?'mC':/^DIMG/.test(c.c)?'mD':/^(Pre práctica|Práctica|Taller de título|Taller integrado)/.test(c.n)||/^(DIG|DIAG)/.test(c.c)&&!/^(Curso minor|Gestión de la sost)/.test(c.n)?'g':'c0';
+const AREAS=[['g','Diseño Gráfico'],['c0','Comunes'],['x','Extradisciplina'],['mA','Espacios y objetos'],['mC','Interacción digital'],['mD','Moda y gestión']];
 // Barra con los créditos del semestre por tipo, sobre el máximo de 60
 const mix=t=>`<div class="mix">${AREAS.map(([a])=>[a,R.cs.filter(c=>area(c)===a&&R.at[c.c]<=t&&t<R.at[c.c]+dur(c)).reduce((s,c)=>s+c.q/dur(c),0)]).filter(x=>x[1]).map(([a,q])=>`<i class="a${a}" style="width:${q/P.max*100}%"></i>`).join('')}</div>`;
 function mini(){
@@ -1042,8 +1042,8 @@ $('copy').onclick=async()=>{
 };
 const notes=()=>[...$('notes').children].map(p=>p.textContent).concat($('test').textContent);
 // ---- PDF: página 1 malla, página 2 en adelante resumen por semestre
-const PCT={g:.24,c0:.34,x:.13,m:.26},tint=a=>RGB[a].map(v=>Math.round(255+(v-255)*PCT[a])); // relleno suave, como en la página
-const RGB={g:[0,246,148],c0:[245,245,39],x:[39,70,245],m:[201,166,255]};
+const PCT={g:.52,c0:.66,x:.36,mA:.52,mC:.40,mD:.62},tint=a=>RGB[a].map(v=>Math.round(255+(v-255)*PCT[a])); // relleno suave, como en la página
+const RGB={g:[0,246,148],c0:[245,245,39],x:[39,70,245],mA:[255,133,68],mC:[0,128,255],mD:[255,150,226]};
 function makePDF(){
   const d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,H=210,m=10,B=RGB.g,E=entry(),k=P.cs.reduce((s,c)=>s+got(c),0),T=terms();
   const tx=(s,x,y,z=9,b=false,o)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(z);d.text(s,x,y,o)};
