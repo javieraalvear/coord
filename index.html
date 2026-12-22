@@ -7,7 +7,8 @@
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#12131c);--ink:light-dark(#14162b,#f3f4f8);--soft:light-dark(#5b5d6e,#abaebd);--line:light-dark(#d5d6dd,#3c3f50);--ok:light-dark(#f5f5f8,#1c1e2a);--okink:light-dark(#9699a7,#6b6f82);--tint:light-dark(#f4f5f4,#1a1c27);--warn:light-dark(#b3123f,#ff9fb6);--main:#00f694;--k:#14162b;--mut:#14162bc4}
 /* color por tipo de asignatura: gráfico, comunes, extradisciplina y segunda mención */
-.ag{--s:#00f694;--t:#14162b}.ac0{--s:#f5f527;--t:#14162b}.ax{--s:#2746f5;--t:#fff}.am{--s:#c9a6ff;--t:#14162b}
+/* grosor del filete compensado para que los tres colores pesen parecido sobre blanco */
+.ag{--s:#00f694;--w:2.5px}.ac0{--s:#f5f527;--w:3px}.ax{--s:#2746f5;--w:1.5px}.am{--s:#c9a6ff;--w:2.5px}
 h1,h2,h3,.big,#nums b,#apr b{font-family:Gabarito,"Schibsted Grotesk",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -33,7 +34,7 @@ form button,#pdf{height:54px;border:0;border-radius:27px;background:var(--k);col
 .err{color:#8a0024;font-size:14px;font-weight:500}
 .mini{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;align-items:end;background:var(--k);border-radius:30px;padding:26px 24px}
 .mini div{display:grid;gap:4px}
-.mini i{display:block;background:var(--s);border-radius:9px}.mini i:nth-child(3n){border-radius:99px}.mini i:nth-child(5n+1){border-radius:9px 9px 22px 9px}
+.mini i{display:block;border:2.5px solid var(--s);border-radius:9px}.mini i:nth-child(3n){border-radius:99px}.mini i:nth-child(5n+1){border-radius:9px 9px 22px 9px}
 .cap{font-size:14px;margin-top:12px;color:var(--mut)}
 .head{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:end;margin-bottom:18px}
 .head p{color:var(--soft)}
@@ -44,7 +45,7 @@ form button,#pdf{height:54px;border:0;border-radius:27px;background:var(--k);col
 #grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;font-size:13px}
 #malla{padding:8px max(16px,1.6vw) 12px}
 #malla .head{margin-bottom:5px;flex-wrap:nowrap;align-items:center}#malla .btn{min-height:40px;white-space:nowrap}
-#malla h2{margin:0;font-size:clamp(26px,2.5vw,38px)}
+#malla h2{margin:0;font-size:clamp(22px,1.9vw,28px)}
 .scroll{padding:4px;margin:0 -4px}
 .col{display:flex;flex-direction:column;gap:4px}
 .col h3{font-size:clamp(12px,.98vw,14px);letter-spacing:-.01em;margin:0;line-height:1.2;white-space:nowrap}
@@ -52,12 +53,12 @@ form button,#pdf{height:54px;border:0;border-radius:27px;background:var(--k);col
 .duo{grid-column:span 2;display:flex;flex-direction:column;gap:4px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.two.rest{flex:1 1 auto}
 .duo>.c{flex:0 0 auto;min-height:62px}span.all{background:none}
 .all{min-height:24px;border:0;background:var(--tint);border-radius:12px;font-size:12px;font-weight:500;padding:0 4px}
-.c{flex:1 1 auto;max-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:1px;padding:4px 8px;text-align:left;border:0;border-radius:10px;background:var(--s,var(--tint));color:var(--t,#14162b);transition:transform .15s;font-size:inherit;line-height:1.16;hyphens:auto;overflow-wrap:break-word}
+.c{flex:1 1 auto;max-height:96px;display:flex;flex-direction:column;justify-content:space-between;gap:1px;padding:4px 8px;text-align:left;border:0;border-radius:10px;background:var(--bg);border:var(--w,2px) solid var(--s,var(--line));color:var(--ink);transition:transform .15s;font-size:inherit;line-height:1.16;hyphens:auto;overflow-wrap:break-word}
 @media(hover:hover){.c:hover{transform:rotate(-1.2deg) scale(1.03)}.k:hover{transform:rotate(-.6deg)}}
 .c b{font-weight:500}.c em{font-style:normal;font-weight:800}
-.c[aria-pressed=true]{background:var(--ok);color:var(--okink)}
+.c[aria-pressed=true]{background:var(--bg);border:1px solid var(--line);color:var(--okink)}
 .ins{color:var(--soft);font-style:italic}header .ins,#fin .head .ins{color:var(--mut)}
-.mid{flex:1}#leg{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:13px;margin-top:3px;max-width:none}#leg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#leg i{width:22px;height:12px;border-radius:6px;background:var(--s)}#leg .ap{--s:var(--ok)}#leg .ap i{box-shadow:inset 0 0 0 1px var(--line)}
+.mid{flex:1}#leg{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:13px;margin-top:3px;max-width:none}#leg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#leg i{width:22px;height:13px;border-radius:6px;border:var(--w,2px) solid var(--s)}#leg .ap i{border:1px solid var(--line)}
 .c.req{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .c.dep{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--soft)}
 #rel{height:2.5em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;line-height:1.25;max-width:none;color:var(--soft)}
@@ -83,7 +84,7 @@ form button,#pdf{height:54px;border:0;border-radius:27px;background:var(--k);col
 .t>div>.low{color:var(--warn);font-weight:500;font-size:13px;display:block;padding:0 4px}.k .low{display:inline-block;margin-top:5px;background:var(--k);color:#fff;font-weight:500;font-size:13px;border-radius:10px;padding:2px 9px}
 .ex .th{border:2px dashed var(--line);border-radius:16px;padding:8px 14px;color:var(--soft)}
 ul{list-style:none;margin:0;padding:0}
-.t li,.an2{position:relative;background:var(--s);color:var(--t);border-radius:16px;padding:11px 14px;margin-top:7px;font-size:15px;line-height:1.3;transition:transform .15s}
+.t li,.an2{position:relative;background:var(--bg);border:var(--w,2px) solid var(--s,var(--line));color:var(--ink);border-radius:16px;padding:11px 14px;margin-top:7px;font-size:15px;line-height:1.3;transition:transform .15s}
 .k b{font-weight:700;display:block}
 .k small{display:block;font-size:13px;opacity:.86;margin-top:2px}
 .k{cursor:grab;user-select:none;-webkit-user-select:none}.k b{padding-right:26px}
@@ -98,7 +99,7 @@ ul{list-style:none;margin:0;padding:0}
 body.on header{padding-block:9px;padding-inline:max(16px,1.6vw)}
 body.on .top{grid-template-columns:auto minmax(280px,1fr) auto;gap:12px 36px}
 body.on .top>div:first-child{display:contents}
-body.on h1{font-size:32px;margin:0}body.on h1+p{display:none}
+body.on h1{font-size:clamp(34px,3.3vw,48px);line-height:1;margin:0}body.on h1+p{display:none}
 #ent{font-size:15px;margin-top:3px;max-width:34ch}
 body.on form{margin:0;gap:12px}body.on form input,body.on form select{height:44px;margin-top:3px}
 #nums{display:flex;gap:8px 28px;margin:0}#nums b{display:block;font-size:32px;line-height:1.15;font-weight:800;white-space:nowrap}#nums span{display:block;font-size:14px;line-height:1.25}
@@ -1041,6 +1042,7 @@ $('copy').onclick=async()=>{
 };
 const notes=()=>[...$('notes').children].map(p=>p.textContent).concat($('test').textContent);
 // ---- PDF: página 1 malla, página 2 en adelante resumen por semestre
+const LW={g:.6,c0:.8,x:.35,m:.6}; // grosor del filete en el PDF, compensado como en la página
 const RGB={g:[0,246,148],c0:[245,245,39],x:[39,70,245],m:[201,166,255]};
 function makePDF(){
   const d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,H=210,m=10,B=RGB.g,E=entry(),k=P.cs.reduce((s,c)=>s+got(c),0),T=terms();
@@ -1054,10 +1056,10 @@ function makePDF(){
   for(let i=0;i<n;i++){const x=m+i*(cw0+g);d.setTextColor(20,22,43);tx(`Semestre ${i+1}`,x,34,9,true);
     const an=P.cs.filter(c=>c.p===i+1&&anual(c)),off=P.cs.filter(c=>c.p===i&&anual(c)).length;
     [...an,...P.cs.filter(c=>c.p===i+1&&!anual(c))].forEach((c,k)=>{const j=k+off,cw=anual(c)?2*cw0+g:cw0;const y=37+j*(ch+g),ok=S.done.includes(c.c),t=R.at[c.c];
-      d.setFillColor(...(ok?[245,245,248]:RGB[area(c)]));d.roundedRect(x,y,cw,ch,1.8,1.8,'F');d.setTextColor(...(ok?[150,153,167]:area(c)==='x'?[255,255,255]:[20,22,43]));
+      d.setLineWidth(ok?.25:LW[area(c)]);d.setDrawColor(...(ok?[214,215,222]:RGB[area(c)]));d.roundedRect(x+.3,y+.3,cw-.6,ch-.6,1.8,1.8,'S');d.setTextColor(...(ok?[150,153,167]:[20,22,43]));
       d.setFont('helvetica','normal');let z=7,L;do{d.setFontSize(z);L=d.splitTextToSize(c.n,cw-2.4);z-=.25}while(L.length*(z+.25)*.39>ch-4.6&&z>4.5);
       d.text(L,x+1.2,y+3,{lineHeightFactor:1.1});tx(`${ok?'Aprobada':when(c)} · ${c.k} cr.${anual(c)?' · anual':''}`,x+1.2,y+ch-1.2,ok||anual(c)||when(c).length<17?6.5:5.2,true)})}
-  d.setTextColor(90,93,117);{let lx=m;for(const [a,n] of [...AREAS.filter(([a])=>P.cs.some(c=>area(c)===a)),['','Aprobada, según lo declarado por el estudiante']]){d.setFillColor(...(a?RGB[a]:[228,229,235]));d.roundedRect(lx,H-8.6,6,3.2,1.6,1.6,'F');tx(n,lx+7.5,H-6,8);lx+=d.getTextWidth(n)+13}}
+  d.setTextColor(90,93,117);{let lx=m;for(const [a,n] of [...AREAS.filter(([a])=>P.cs.some(c=>area(c)===a)),['','Aprobada, según lo declarado por el estudiante']]){d.setLineWidth(a?LW[a]:.25);d.setDrawColor(...(a?RGB[a]:[214,215,222]));d.roundedRect(lx,H-8.6,6,3.2,1.6,1.6,'S');tx(n,lx+7.5,H-6,8);lx+=d.getTextWidth(n)+13}}
   // resumen
   d.addPage();d.setTextColor(20,22,43);let y=16;const lw=88;
   tx('Créditos por semestre',m,y,13,true);y+=6;
