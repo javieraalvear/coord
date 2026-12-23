@@ -842,7 +842,8 @@ function project(P,done,o){
         const m=c.r.filter(x=>left[x]||!(fin[x]<=t));
         if(m.length&&!(c.co&&apto()&&m.every(x=>TT.r.includes(x))))return 'falta '+(m.length>2?`aprobar ${m.length} prerrequisitos`:m.map(x=>P.by[x].n).join(' y '));
         if(!offered(c,t))return `se dicta solo el ${c.p%2?1:2}° semestre`;
-        if(c.p>low+P.ad&&!c.part&&!(c.co&&apto()))return `supera los ${P.ad} semestres de adelanto`+(DIVIDE.includes(c.b)?'. Divídela para adelantarla':'');
+        // El tope de adelanto solo ordena la proyección automática: lo que mueve el estudiante puede adelantarse sin ese límite
+        if(!w(c)&&c.p>low+P.ad&&!c.part&&!(c.co&&apto()))return 'adelanto automático';
       };
       const q=pend.filter(c=>!block(c)&&(w(c)?t>=w(c):c.p<=front+t-o.start||flex&&!c.co&&AMBOS.some(x=>c.c.startsWith(x)))).sort((a,b)=>(w(b)>0)-(w(a)>0)||ord(a,b));
       for(const c of q){
