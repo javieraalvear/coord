@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Proyección de malla Espacios y Objetos</title>
+<meta name="claude:search" content="Planificador de malla académica para estudiantes de Diseño, mención Espacios y Objetos. Se ingresa número de alumno y plan de estudios, se marcan las asignaturas aprobadas y la página calcula en qué semestre corresponde cursar cada pendiente según prerrequisitos y tope de créditos. Malla en columnas, naranja para Espacios y Objetos, amarillo para comunes, azul para extradisciplina y gris para lo aprobado, con tablas de créditos y resumen en PDF. También: avance curricular, simulador de egreso.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,700;0,800;1,400&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12131c);--ink:light-dark(#14162b,#f3f4f8);--soft:light-dark(#5b5d6e,#abaebd);--line:light-dark(#d5d6dd,#3c3f50);--ok:light-dark(#f5f5f8,#1c1e2a);--okink:light-dark(#9699a7,#6b6f82);--tint:light-dark(#f4f5f4,#1a1c27);--warn:light-dark(#b3123f,#ff9fb6);--main:#ff8544;--k:#14162b;--mut:#14162bc4}
+/* color por tipo de asignatura: espacios y objetos, comunes, extradisciplina y segunda mención */
+/* relleno suave: el porcentaje de cada color se compensa para que los tres pesen parecido */
+.ag{--s:#ff8544;--p:52%}.ac0{--s:#f5f527;--p:66%}.ax{--s:#2746f5;--p:36%}.amB{--s:#00f694;--p:52%}.amC{--s:#0080ff;--p:40%}.amD{--s:#ff96e2;--p:62%}
+.ag,.ac0,.ax,.amB,.amC,.amD{--f:color-mix(in srgb,var(--s) var(--p),var(--bg))}
+h1,h2,h3,.big,#nums b,#apr b{font-family:Gabarito,"Schibsted Grotesk",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,3.4vw,48px) max(16px,calc((100vw - 1240px)/2),4vw)}
+h1{font-size:clamp(40px,6.4vw,76px);line-height:.98;font-weight:800;margin:0 0 14px;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,42px);line-height:1.05;font-weight:800;margin:0 0 6px;letter-spacing:-.015em}
+p{margin:0;max-width:68ch}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #2746f5;outline-offset:2px}
+#plan2 :focus-visible{outline-color:var(--ink)}
+header,#fin{background:var(--main);color:var(--k)}
+header:has(#sum[hidden]){min-height:76vh;display:grid;align-items:center}
+header:has(#sum[hidden]) .mini{zoom:1.2}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:center}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:22px}
+label{display:block;font-size:14px;font-weight:500}
+form input,form select{display:block;width:100%;height:48px;margin-top:5px;padding:0 12px;border:0;border-radius:14px;background:#fff;color:#14162b;font-size:16px}
+form .w{grid-column:1/-1}
+form button,#pdf{height:54px;border:0;border-radius:27px;background:var(--k);color:#fff;font-weight:700;padding:0 30px}
+.err{color:#6b001c;font-size:14px;font-weight:500}
+.mini{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;align-items:end;background:var(--k);border-radius:30px;padding:26px 24px}
+.mini div{display:grid;gap:4px}
+.mini i{display:block;background:var(--s);border-radius:9px}.mini i:nth-child(3n){border-radius:99px}.mini i:nth-child(5n+1){border-radius:9px 9px 22px 9px}
+.cap{font-size:14px;margin-top:12px;color:var(--mut)}
+.head{display:flex;flex-wrap:wrap;gap:14px 24px;justify-content:space-between;align-items:end;margin-bottom:18px}
+.head p{color:var(--soft)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:44px;padding:0 20px;border:2px solid var(--ink);border-radius:26px;background:none;font-weight:500;font-size:15px}
+.btn:disabled{opacity:.4;cursor:default}
+.scroll{overflow-x:auto;padding:4px 4px 14px;margin:0 -4px}
+#grid{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;font-size:13px}
+#malla{padding:8px max(16px,1.6vw) 12px}
+#malla .head{margin-bottom:5px;flex-wrap:nowrap;align-items:center}#malla .btn{min-height:40px;white-space:nowrap}
+#malla h2{margin:0;font-size:clamp(22px,1.9vw,28px)}
+.scroll{padding:4px;margin:0 -4px}
+.col{display:flex;flex-direction:column;gap:.36em}
+.col h3{font-size:clamp(12px,.98vw,14px);letter-spacing:-.01em;margin:0;line-height:1.2;white-space:nowrap}
+.col small{font-size:.86em;font-weight:400;color:var(--soft)}
+.duo{grid-column:span 2;display:flex;flex-direction:column;gap:4px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.two.rest{align-items:start}
+.duo>.c{flex:0 0 auto}span.all{background:none}
+.all{min-height:24px;border:0;background:var(--tint);border-radius:12px;font-size:12px;font-weight:500;padding:0 4px}
+.c{flex:0 0 auto;display:flex;flex-direction:column;gap:1px;padding:.36em .56em .42em;text-align:left;border:0;border-radius:.64em;background:var(--f,var(--tint));color:var(--ink);font-size:inherit;line-height:1.2;hyphens:auto;overflow-wrap:break-word;transition:transform .15s}
+@media(hover:hover){.c:hover{transform:rotate(-1.2deg) scale(1.03)}.k:hover{transform:rotate(-.6deg)}}
+.c b{font-weight:500}.c em{font-style:normal;font-weight:800}
+.c[aria-pressed=true]{background:var(--ok);color:var(--okink)}
+.ins{color:var(--soft);font-style:italic}header .ins,#fin .head .ins{color:var(--mut)}
+.mid{flex:1}#leg{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:13px;margin-top:3px;max-width:none}#leg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#leg i{width:22px;height:13px;border-radius:5px;background:var(--f)}#leg .ap i{background:var(--ok);box-shadow:inset 0 0 0 1px var(--line)}
+.c.req{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.c.dep{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--soft)}
+#rel{height:2.5em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;line-height:1.25;max-width:none;color:var(--soft)}
+.alert{margin-top:12px;padding:12px 18px;border-radius:16px;background:var(--tint);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;font-size:15px}
+#plan2{background:var(--tint)}
+.set{max-width:320px;margin:6px 0 22px;align-items:start}
+.set select,.t select{height:44px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:0 8px;font-size:16px;width:100%}
+.hint{display:block;font-size:13px;font-weight:400;color:var(--soft)}
+#apr{margin:12px 0 0}#apr b{font-size:34px;font-weight:800;margin-right:4px}
+.how{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;max-width:none;min-height:44px;margin:-6px 0 18px}
+#out{display:grid;grid-template-columns:repeat(auto-fill,minmax(228px,1fr));gap:20px 12px}
+.seg{grid-column:span var(--n);display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));column-gap:12px}
+.t{grid-column:var(--c);grid-row:1/calc(var(--r) + 1);display:grid;grid-template-rows:subgrid}.fin{grid-row:var(--r)}
+.an2{grid-column:var(--c)/span 2;grid-row:var(--r);z-index:1}
+.mix{display:flex;height:10px;border-radius:5px;overflow:hidden;background:light-dark(#dfe0e6,#33364a);margin-top:5px}.mix i{background:var(--s);box-shadow:1px 0 0 var(--bg)}
+.co{display:none}
+.ac{font-size:16px;margin:12px 0 4px}.pts{list-style:disc;padding-left:20px}.pts li+li{margin-top:2px}
+@media(max-width:560px){#out,.seg{grid-template-columns:minmax(0,1fr)}.seg{grid-column:auto;grid-template-rows:none!important;row-gap:14px}.t,.an2{grid-column:1;grid-row:auto}.t{display:block;order:calc(var(--c)*2)}.an2{order:calc(var(--c)*2 + 1)}.co{display:block;padding:6px 12px 0}}
+.t{border-radius:18px;padding-bottom:8px;outline:3px solid transparent;outline-offset:5px}
+.th{padding:2px 4px 6px}.th>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.t h3{font-size:28px;line-height:1.1;margin:0;font-weight:800}
+.t p{font-size:14px}
+.t>div>.low{color:var(--warn);font-weight:500;font-size:13px;display:block;padding:0 4px}.k .low{display:inline-block;margin-top:5px;background:var(--k);color:#fff;font-weight:500;font-size:13px;border-radius:10px;padding:2px 9px}
+.ex .th{border:2px dashed var(--line);border-radius:16px;padding:8px 14px;color:var(--soft)}
+ul{list-style:none;margin:0;padding:0}
+.t li,.an2{position:relative;background:var(--f,var(--bg));color:var(--ink);border-radius:14px;padding:9px 12px 10px 13px;margin-top:6px;font-size:15px;line-height:1.28;transition:transform .15s}
+.k b{font-weight:700;display:block}
+.k small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:13px;line-height:1.28;opacity:.85;margin-top:2px}
+.k{cursor:grab;user-select:none;-webkit-user-select:none}.k b{padding-right:24px}
+.grip{position:absolute;right:0;top:0;width:34px;height:34px;touch-action:none;background:radial-gradient(circle,currentColor 1.6px,transparent 2px) center/6px 6px content-box;padding:8px 10px;opacity:.6}
+.ctl{display:flex;gap:6px;margin-top:6px}
+.ar{width:38px;height:30px;border:1.5px solid currentColor;border-radius:15px;background:none;font-size:17px;line-height:1;font-weight:700;opacity:.75}.ar:hover{opacity:1}
+.k select{height:30px;border-radius:15px;flex:1;background:#fff;color:#14162b;border-color:transparent;font-size:14px;padding:0 6px}
+.drag{opacity:.35}.dragging,.dragging *{cursor:grabbing!important}
+.t.no{opacity:.4}.t.in{outline-color:var(--ink)}.t.no.in{outline-color:var(--warn);opacity:.7}
+.ghost{position:fixed;left:0;top:0;z-index:6;width:238px;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:16px;padding:11px 14px;font-size:15px;line-height:1.3}.ghost b,.ghost span{display:block}.ghost span{font-size:13px}
+@media(pointer:coarse){.k select,.ar{height:44px;border-radius:22px;font-size:16px}.ar{width:52px}.grip{width:44px;height:44px;padding:13px 15px}}
+body.on header{padding-block:9px;padding-inline:max(16px,1.6vw)}
+body.on .top{grid-template-columns:auto minmax(280px,1fr) auto;gap:12px 36px}
+body.on .top>div:first-child{display:contents}
+body.on h1{font-size:clamp(34px,3.3vw,48px);line-height:1;margin:0}body.on h1+p{display:none}
+#ent{font-size:15px;margin-top:3px;max-width:34ch}
+body.on form{margin:0;gap:12px}body.on form input,body.on form select{height:44px;margin-top:3px}
+#nums{display:flex;gap:8px 28px;margin:0}#nums b{display:block;font-size:32px;line-height:1.15;font-weight:800;white-space:nowrap}#nums span{display:block;font-size:14px;line-height:1.25}
+.tabs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px clamp(24px,5vw,64px);align-items:start}
+.tabs h2{margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:14px;border-bottom:1.5px solid var(--ink);padding:6px 10px 6px 0}
+td{border-bottom:1px solid var(--line);padding:7px 10px 7px 0}
+td .mix{width:min(100%,190px);margin:0}.cc{display:flex;align-items:center;gap:12px}.cc b{min-width:22px}
+td .low{color:var(--warn);font-weight:700}
+td input{width:70px;height:40px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:0 8px;font-size:16px}
+#fin .head{align-items:center;margin-bottom:22px}#fin h2{margin:0 0 4px}
+#fin .btn{border-color:var(--k);height:54px}
+.cons{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between;background:var(--k);color:#fff;border-radius:24px;padding:24px;margin:0 0 28px}.cons h3{margin:0 0 6px;font-size:26px;line-height:1.1}.cons .ins{color:#c9cbd8}
+.cons dl{display:flex;flex-wrap:wrap;gap:10px 28px;margin:14px 0 0}.cons dt{font-size:13px;color:#c9cbd8}.cons dd{margin:0;font-weight:700;overflow-wrap:anywhere;user-select:all}
+#env{display:inline-flex;align-items:center;height:54px;border-radius:27px;background:var(--main);color:var(--k);font-weight:700;text-decoration:none}
+.notes{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px 64px;font-size:14px}
+.notes p+p{margin-top:10px}.sig{align-self:end;border-top:2px solid var(--k);padding-top:10px}.sig b{font-size:20px;font-family:Gabarito,sans-serif;display:block}
+.test{font-weight:500;color:var(--ink)}
+footer{font-size:14px;color:var(--soft)}
+footer p+p{margin-top:8px}
+footer{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-content:space-between}footer>div{flex:1 1 300px}
+#env,#wipe{width:184px;justify-content:center;padding:0}#wipe{height:54px;margin:0 24px}
+#msg{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:18px;font-size:15px;max-width:calc(100vw - 32px);z-index:5}
+@media(max-width:1080px){body.on .top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}body.on #sum{grid-column:1/-1}}
+@media(max-width:860px){.tabs,.notes{grid-template-columns:minmax(0,1fr)}#malla .head{flex-wrap:wrap}.mid{flex-basis:100%;order:3}#grid{grid-auto-columns:132px;height:auto!important}.col{align-self:start}.c{min-height:52px}.all{min-height:40px}#nums{flex-wrap:wrap}.top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){body.on .top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}form button{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header class="band"><div class="top">
+<div><div><h1>Proyección de malla</h1>
+<p class="ins">Mención Espacios y Objetos. Marca lo que ya aprobaste y revisa en qué semestre te corresponde cada asignatura pendiente.</p><p id="ent" hidden></p></div>
+<form id="f" novalidate>
+<label>Número de alumno<input id="num" inputmode="numeric" autocomplete="off" maxlength="14"></label>
+<label>Plan de estudios<select id="pl"></select></label>
+<div class="w" id="go"><button>Ver mi malla</button></div>
+<p class="w err" id="err" role="alert" hidden></p>
+</form></div>
+<div id="pre"><div class="mini" id="mini" aria-hidden="true"></div><p class="cap" id="cap"></p></div>
+<div id="sum" hidden aria-live="polite"><div id="nums"></div></div>
+</div></header>
+<main id="app" hidden>
+<section class="band" id="malla"><div class="head"><h2>Tu malla curricular</h2><div class="mid"><p id="rel"></p><p id="leg"></p></div>
+<div class="acts"><button class="btn" id="undo">Deshacer</button><button class="btn" id="clr">Borrar marcas</button></div></div>
+<div class="scroll" id="sc"><div id="grid"></div></div><div id="inc"></div></section>
+<section class="band"><div class="tabs"><div><h2>Créditos por semestre</h2><table><thead><tr><th>Semestre<th>Créditos<th>Estado</thead><tbody id="tc"></tbody></table><p id="apr"></p></div>
+<div id="xd"><h2>Créditos de extradisciplina</h2><table><thead><tr><th>Código<th>Aprobados<th>Exigidos<th>Estado</thead><tbody id="tx"></tbody></table><p class="hint ins" style="margin-top:8px">Escribe cuántos créditos llevas aprobados en cada código.</p></div></div></section>
+<section class="band" id="plan2"><div class="head"><div><h2>Lo que te queda por cursar</h2><h3 class="ac">A considerar:</h3><ul class="pts"><li id="rules"></li><li>Las asignaturas se dictan exclusivamente en el 1° semestre o en el 2° semestre, con algunas excepciones.</li></ul></div></div><p class="how"><span class="ins">Arrastra una asignatura a otro semestre, o usa las flechas. Si mueves una asignatura, el resto se reordena.</span> <button class="btn" id="auto" hidden>Volver al orden automático</button></p>
+<div class="set">
+<label>Próximo semestre que inscribes<select id="st"></select></label>
+</div><div id="out"></div></section>
+<section class="band" id="fin"><div class="head"><div><h2>Guarda tu proyección</h2><p class="ins">El PDF reúne tu malla, los créditos y las asignaturas de cada semestre.</p></div><div class="acts"><button id="pdf">Exportar PDF</button><button class="btn" id="copy">Copiar como texto</button></div></div>
+<div class="cons" id="cons" hidden><div><h3>Envía tu proyección a tu coordinadora</h3><p class="ins">Se abrirá un formulario con estos datos y un enlace a tu proyección ya escritos. Inicia sesión con tu correo institucional, marca que aceptas y presiona Enviar.</p><dl id="envd"></dl></div><a id="env" target="_blank" rel="noopener">Abrir formulario</a></div>
+<div class="notes"><div id="notes"><p>* El curso se dicta siempre y cuando se cumpla con el mínimo de estudiantes para impartir el ramo.</p><p>** Proyección basada en el Plan de Estudios vigente a la fecha de elaboración. Podría sufrir modificaciones producto de cambios a la normativa, reglamentación institucional e implementación de nuevas asignaturas en Malla de Diseño, 2027.</p><p>*** ESTA PROYECCIÓN SUFRIRÁ MODIFICACIONES EN EL CASO DE QUE EL ESTUDIANTE REPRUEBE ALGUNA ASIGNATURA.</p></div>
+<div class="sig"><b>Javiera Alvear Soto</b>Coordinadora Diseño Gráfico<br>Facultad de Diseño</div></div></section>
+</main>
+<footer class="band"><div><p class="test" id="test">(*) Esta plataforma está en estado de prueba, podrían existir errores. Ante cualquier duda, consulta a tu coordinadora.</p><p>La proyección es para lectura del estudiante y de su coordinadora académica, únicamente con fines académicos. <span id="priv">Tu número de alumno y tus marcas se guardan solo en este navegador. Tu coordinadora recibe únicamente lo que tú le envíes por el formulario.</span></p></div><button class="btn" id="wipe" hidden>Borrar mis datos</button></footer>
+<div id="msg" role="status" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>
+/* Datos extraídos de Planes_de_estudio_Diseno_18A-25AD.pdf, con los criterios de coordinación de la versión de Diseño Gráfico:
+   Taller de Título anual = 72 créditos (DIAT506A). En 23A y 24A, como en el PDF: Taller de Título de 60 y Práctica Profesional
+   anual de 20. En el 25A, 60. Taller de título doble mención: un semestre, 60 créditos. Máximo 60 créditos por semestre.
+   co = Taller de Título y sus co-requisitos: admiten una asignatura pendiente, Artículo 6 (ver 'chica').
+   c código · n nombre · p periodo · k créditos · d duración en semestres · r prerrequisitos */
+const PLANS=[
+{"id":"1401S18A","min":30,"max":60,"ad":3,"tot":504,"cs":[
+{"c":"DIC111","n":"Representación","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC112","n":"Visualización de ideas","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC113","n":"Fotografía","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC115","n":"Historia del diseño","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIC116","n":"Prototipado material","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC117","n":"Composición y color","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC118","n":"Dibujo técnico","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC119","n":"Introducción al diseño para la innovación","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIDCP13","n":"Lectura crítica","p":1,"k":4,"d":0.5,"r":[]},
+{"c":"DIC121","n":"Análisis y representación de sistemas","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIC122","n":"Programación","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC124","n":"Fundamentos de la innovación","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC125","n":"Semiótica de la visualidad","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC126","n":"Producción de imágenes","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC127","n":"Producción audiovisual","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC129","n":"Taller de ideación y creatividad","p":2,"k":14,"d":1.0,"r":[]},
+{"c":"DIDCP11","n":"Comunicación escrita","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIDCP12","n":"Comunicación oral","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIAC213","n":"Procesos constructivos","p":3,"k":6,"d":1.0,"r":["DIC111","DIC116","DIC118"]},
+{"c":"DIAD212B","n":"Dibujo especializado","p":3,"k":4,"d":0.5,"r":["DIAG211B","DIC111"]},
+{"c":"DIAG211B","n":"Dibujo digital","p":3,"k":4,"d":0.5,"r":["DIC111","DIC118"]},
+{"c":"DIAH215","n":"Teoría del diseño","p":3,"k":4,"d":1.0,"r":["DIC115"]},
+{"c":"DIAP214","n":"Prototipado y validación","p":3,"k":4,"d":1.0,"r":[]},
+{"c":"DIAT216","n":"Taller de espacios y objetos I","p":3,"k":14,"d":1.0,"r":["DIC111","DIC116","DIC118","DIC129"]},
+{"c":"DITR219","n":"Electivo track 1","p":3,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH224","n":"Seminario de teoría e historia","p":4,"k":6,"d":1.0,"r":["DIAH215","DIC115"]},
+{"c":"DIAI222","n":"Procesos de producción industrial","p":4,"k":6,"d":1.0,"r":["DIC121"]},
+{"c":"DIAI224","n":"Contexto y tendencias de la innovación","p":4,"k":4,"d":1.0,"r":[]},
+{"c":"DIAM221","n":"Modelos espaciales","p":4,"k":6,"d":1.0,"r":["DIAG211B"]},
+{"c":"DIAP224","n":"Práctica técnica","p":4,"k":6,"d":1.0,"r":["DIC111","DIC112","DIC113","DIC116","DIC117","DIC118","DIC129"]},
+{"c":"DIAT226","n":"Taller de espacios y objetos II","p":4,"k":14,"d":1.0,"r":["DIAT216","DIC112","DIC117"]},
+{"c":"DITR229","n":"Electivo track 2","p":4,"k":8,"d":1.0,"r":[]},
+{"c":"DIAC313","n":"Modelos estructurales","p":5,"k":8,"d":1.0,"r":["DIAC213"]},
+{"c":"DIAD315","n":"Representación 3D","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAH318","n":"Diseño y comportamiento humano","p":5,"k":4,"d":1.0,"r":["DIAH215"]},
+{"c":"DIAM311","n":"Diseño paramétrico","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAP314","n":"Comunicación estratégica persuasiva","p":5,"k":4,"d":1.0,"r":["DIAP214"]},
+{"c":"DIAT316","n":"Taller de objetos I","p":5,"k":8,"d":1.0,"r":["DIAC213","DIAD212B"]},
+{"c":"DIAT317","n":"Taller de espacios III","p":5,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DISI317","n":"Semana i","p":5,"k":2,"d":0.5,"r":[]},
+{"c":"DIAI322","n":"Diseño y sustentabilidad","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DIAI324","n":"Diseñador como emprendedor","p":6,"k":4,"d":1.0,"r":["DIAI224"]},
+{"c":"DIAM321","n":"Fabricación digital","p":6,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAT326","n":"Taller de objetos II","p":6,"k":8,"d":1.0,"r":["DIAI222","DIAM221"]},
+{"c":"DIAT327","n":"Taller de espacios IV","p":6,"k":14,"d":1.0,"r":["DIAT216","DIAT226"]},
+{"c":"DIAU323","n":"Diseño universal","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DITR329","n":"Electivo track 3","p":6,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH419","n":"Investigación cuantitativa y cualitativa","p":7,"k":6,"d":1.0,"r":["DIAH318"]},
+{"c":"DIAL412","n":"Tecnología de la iluminación","p":7,"k":6,"d":1.0,"r":["DIAC313"]},
+{"c":"DIAM411","n":"Acondicionamiento ambiental","p":7,"k":6,"d":1.0,"r":["DIAM311"]},
+{"c":"DIAM414","n":"Mercado y entorno","p":7,"k":4,"d":1.0,"r":["DIAP314"]},
+{"c":"DIAT416","n":"Taller de objetos III","p":7,"k":8,"d":1.0,"r":["DIAT316"]},
+{"c":"DIAT417","n":"Taller de espacios V","p":7,"k":14,"d":1.0,"r":["DIAT317"]},
+{"c":"DISI417","n":"Semana i","p":7,"k":2,"d":0.5,"r":[]},
+{"c":"DITR419","n":"Electivo track 4","p":7,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH428","n":"Seminario de investigación","p":8,"k":6,"d":1.0,"r":["DIAH419"]},
+{"c":"DIAI424","n":"Evaluación y gestión de proyectos","p":8,"k":6,"d":1.0,"r":["DIAI324"]},
+{"c":"DIAL422","n":"Proyectos de iluminación","p":8,"k":6,"d":1.0,"r":["DIAL412","DIAU323"]},
+{"c":"DIAT426","n":"Taller de objetos IV","p":8,"k":8,"d":1.0,"r":["DIAT327"]},
+{"c":"DICT426","n":"Taller integrado / Lab interdisciplinario","p":8,"k":16,"d":1.0,"r":["DIAT327"]},
+{"c":"DIP428","n":"Pre práctica","p":8,"k":0,"d":0.5,"r":["DIAT327"]},
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224","DIAI322","DIAI324","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DICT426","DIDCP11","DIDCP12","DIDCP13","DIP428","DISI317","DISI417","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224","DIAI322","DIAI324","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DICT426","DIDCP11","DIDCP12","DIDCP13","DIP428","DISI317","DISI417","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAP514","n":"Práctica profesional","p":9,"k":6,"d":0.5,"r":["DIAP224","DIAT317","DIAT327","DIAT417","DICT426","DIP428"],"co":1},
+{"c":"DIAT506A","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP13","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIAC213","DIAD212B","DIAG211B","DIAH215","DIAP214","DIAT216","DITR219","DIAH224","DIAI222","DIAI224","DIAM221","DIAP224","DIAT226","DITR229","DIAC313","DIAD315","DIAH318","DIAM311","DIAP314","DIAT316","DIAT317","DISI317","DIAI322","DIAI324","DIAM321","DIAT326","DIAT327","DIAU323","DITR329","DIAH419","DIAL412","DIAM411","DIAM414","DIAT416","DIAT417","DISI417","DITR419","DIAH428","DIAI424","DIAL422","DIAT426","DICT426","DIP428"],"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224","DIAI322","DIAI324","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DICT426","DIDCP11","DIDCP12","DIDCP13","DIP428","DISI317","DISI417","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DILD555","n":"Créditos extradisciplinares de libre elección","p":10,"k":8,"d":1.0,"r":[]}
+]},
+{"id":"1401S19A","min":30,"max":60,"ad":3,"tot":504,"cs":[
+{"c":"DIC111","n":"Representación","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC112","n":"Visualización de ideas","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC113","n":"Fotografía","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC115","n":"Historia del diseño","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIC116","n":"Prototipado material","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC117","n":"Composición y color","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC118","n":"Dibujo técnico","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC119","n":"Introducción al diseño para la innovación","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIDCP13","n":"Lectura crítica","p":1,"k":4,"d":0.5,"r":[]},
+{"c":"DIC121","n":"Análisis y representación de sistemas","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIC122","n":"Programación","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC124","n":"Fundamentos de la innovación","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC125","n":"Semiótica de la visualidad","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC126","n":"Producción de imágenes","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC127","n":"Producción audiovisual","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC129","n":"Taller de ideación y creatividad","p":2,"k":14,"d":1.0,"r":[]},
+{"c":"DIDCP11","n":"Comunicación escrita","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIDCP12","n":"Comunicación oral","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIAC213","n":"Procesos constructivos","p":3,"k":6,"d":1.0,"r":["DIC111","DIC116","DIC118"]},
+{"c":"DIAD212B","n":"Dibujo especializado","p":3,"k":4,"d":0.5,"r":["DIAG211B","DIC111"]},
+{"c":"DIAG211B","n":"Dibujo digital","p":3,"k":4,"d":0.5,"r":["DIC111","DIC118"]},
+{"c":"DIAH215","n":"Teoría del diseño","p":3,"k":4,"d":1.0,"r":["DIC115"]},
+{"c":"DIAP214","n":"Prototipado y validación","p":3,"k":4,"d":1.0,"r":[]},
+{"c":"DIAT216","n":"Taller de espacios y objetos I","p":3,"k":14,"d":1.0,"r":["DIC111","DIC116","DIC118","DIC129"]},
+{"c":"DITR219","n":"Electivo track 1","p":3,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH224","n":"Seminario de teoría e historia","p":4,"k":6,"d":1.0,"r":["DIAH215","DIC115"]},
+{"c":"DIAI222","n":"Procesos de producción industrial","p":4,"k":6,"d":1.0,"r":["DIC121"]},
+{"c":"DIAI224","n":"Contexto y tendencias de la innovación","p":4,"k":4,"d":1.0,"r":[]},
+{"c":"DIAM221","n":"Modelos espaciales","p":4,"k":6,"d":1.0,"r":["DIAG211B"]},
+{"c":"DIAP224","n":"Práctica técnica","p":4,"k":6,"d":1.0,"r":["DIC111","DIC112","DIC113","DIC116","DIC117","DIC118","DIC129"]},
+{"c":"DIAT226","n":"Taller de espacios y objetos II","p":4,"k":14,"d":1.0,"r":["DIAT216","DIC112","DIC117"]},
+{"c":"DITR229","n":"Electivo track 2","p":4,"k":8,"d":1.0,"r":[]},
+{"c":"DIAC313","n":"Modelos estructurales","p":5,"k":8,"d":1.0,"r":["DIAC213"]},
+{"c":"DIAD315","n":"Representación 3D","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAH318","n":"Diseño y comportamiento humano","p":5,"k":4,"d":1.0,"r":["DIAH215"]},
+{"c":"DIAM311","n":"Diseño paramétrico","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAP314","n":"Comunicación estratégica persuasiva","p":5,"k":4,"d":1.0,"r":["DIAP214"]},
+{"c":"DIAT316","n":"Taller de objetos I","p":5,"k":8,"d":1.0,"r":["DIAC213","DIAD212B"]},
+{"c":"DIAT317","n":"Taller de espacios III","p":5,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DISI317","n":"Semana i","p":5,"k":2,"d":0.5,"r":["DIAT226"]},
+{"c":"DIAI322","n":"Diseño y sustentabilidad","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DIAI324","n":"Diseñador como emprendedor","p":6,"k":4,"d":1.0,"r":["DIAI224"]},
+{"c":"DIAM321","n":"Fabricación digital","p":6,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAT326","n":"Taller de objetos II","p":6,"k":8,"d":1.0,"r":["DIAI222","DIAM221"]},
+{"c":"DIAT327","n":"Taller de espacios IV","p":6,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DIAU323","n":"Diseño universal","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DITR329","n":"Electivo track 3","p":6,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH419","n":"Investigación cuantitativa y cualitativa","p":7,"k":6,"d":1.0,"r":["DIAH318"]},
+{"c":"DIAL412","n":"Tecnología de la iluminación","p":7,"k":6,"d":1.0,"r":["DIAC313"]},
+{"c":"DIAM411","n":"Acondicionamiento ambiental","p":7,"k":6,"d":1.0,"r":["DIAM311"]},
+{"c":"DIAM414","n":"Mercado y entorno","p":7,"k":4,"d":1.0,"r":["DIAP314"]},
+{"c":"DIAT416","n":"Taller de objetos III","p":7,"k":8,"d":1.0,"r":["DIAT316"]},
+{"c":"DIAT417","n":"Taller de espacios V","p":7,"k":14,"d":1.0,"r":["DIAT317"]},
+{"c":"DISI417","n":"Semana i","p":7,"k":2,"d":0.5,"r":[]},
+{"c":"DITR419","n":"Electivo track 4","p":7,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH428","n":"Seminario de investigación","p":8,"k":6,"d":1.0,"r":["DIAH419"]},
+{"c":"DIAI424","n":"Evaluación y gestión de proyectos","p":8,"k":6,"d":1.0,"r":["DIAI324"]},
+{"c":"DIAL422","n":"Proyectos de iluminación","p":8,"k":6,"d":1.0,"r":["DIAL412","DIAU323"]},
+{"c":"DIAT426","n":"Taller de objetos IV","p":8,"k":8,"d":1.0,"r":["DIAM311","DIAT326"]},
+{"c":"DICT426A","n":"Taller integrado / Lab interdisciplinario","p":8,"k":16,"d":1.0,"r":["DIAT327"]},
+{"c":"DIP428","n":"Pre práctica","p":8,"k":0,"d":0.5,"r":["DIAT327"]},
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224","DIAI322","DIAI324","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIP428","DISI317","DISI417","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224","DIAI322","DIAI324","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIP428","DISI317","DISI417","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAP514","n":"Práctica profesional","p":9,"k":6,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224","DIAI322","DIAI324","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIP428","DISI317","DISI417","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAT506A","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP13","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIAC213","DIAD212B","DIAG211B","DIAH215","DIAP214","DIAT216","DITR219","DIAH224","DIAI222","DIAI224","DIAM221","DIAP224","DIAT226","DITR229","DIAC313","DIAD315","DIAH318","DIAM311","DIAP314","DIAT316","DIAT317","DISI317","DIAI322","DIAI324","DIAM321","DIAT326","DIAT327","DIAU323","DITR329","DIAH419","DIAL412","DIAM411","DIAM414","DIAT416","DIAT417","DISI417","DITR419","DIAH428","DIAI424","DIAL422","DIAT426","DICT426A","DIP428"],"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224","DIAI322","DIAI324","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIP428","DISI317","DISI417","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DILD555","n":"Créditos extradisciplinares de libre elección","p":10,"k":8,"d":1.0,"r":[]}
+]},
+{"id":"1401S20A","min":30,"max":60,"ad":3,"tot":502,"cs":[
+{"c":"DIC111","n":"Representación","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC112","n":"Visualización de ideas","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC113","n":"Fotografía","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC115","n":"Historia del diseño","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIC116","n":"Prototipado material","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC117","n":"Composición y color","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC118","n":"Dibujo técnico","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC119","n":"Introducción al diseño para la innovación","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIDCP13","n":"Lectura crítica","p":1,"k":4,"d":0.5,"r":[]},
+{"c":"DIC121","n":"Análisis y representación de sistemas","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIC122","n":"Programación","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC124","n":"Fundamentos de la innovación","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC125","n":"Semiótica de la visualidad","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC126","n":"Producción de imágenes","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC127","n":"Producción audiovisual","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC129","n":"Taller de ideación y creatividad","p":2,"k":14,"d":1.0,"r":[]},
+{"c":"DIDCP11","n":"Comunicación escrita","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIDCP12","n":"Comunicación oral","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIAC213","n":"Procesos constructivos","p":3,"k":6,"d":1.0,"r":["DIC111","DIC116","DIC118"]},
+{"c":"DIAD212B","n":"Dibujo especializado","p":3,"k":4,"d":0.5,"r":["DIAG211B","DIC111"]},
+{"c":"DIAG211B","n":"Dibujo digital","p":3,"k":4,"d":0.5,"r":["DIC111","DIC118"]},
+{"c":"DIAH215","n":"Teoría del diseño","p":3,"k":4,"d":1.0,"r":["DIC115"]},
+{"c":"DIAP214","n":"Prototipado y validación","p":3,"k":4,"d":1.0,"r":[]},
+{"c":"DIAT216","n":"Taller de espacios y objetos I","p":3,"k":14,"d":1.0,"r":["DIC111","DIC116","DIC118","DIC129"]},
+{"c":"DITR219","n":"Electivo track 1","p":3,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH224","n":"Seminario de teoría e historia","p":4,"k":6,"d":1.0,"r":["DIAH215","DIC115"]},
+{"c":"DIAI222","n":"Procesos de producción industrial","p":4,"k":6,"d":1.0,"r":["DIC121"]},
+{"c":"DIAI224A","n":"Contexto y tendencias de la innovación","p":4,"k":4,"d":1.0,"r":[]},
+{"c":"DIAM221","n":"Modelos espaciales","p":4,"k":6,"d":1.0,"r":["DIAG211B"]},
+{"c":"DIAP224","n":"Práctica técnica","p":4,"k":6,"d":1.0,"r":["DIC111","DIC112","DIC113","DIC116","DIC117","DIC118","DIC129"]},
+{"c":"DIAT226","n":"Taller de espacios y objetos II","p":4,"k":14,"d":1.0,"r":["DIAT216","DIC112","DIC117"]},
+{"c":"DITR229","n":"Electivo track 2","p":4,"k":8,"d":1.0,"r":[]},
+{"c":"DIAC313","n":"Modelos estructurales","p":5,"k":8,"d":1.0,"r":["DIAC213"]},
+{"c":"DIAD315","n":"Representación 3D","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAH318","n":"Diseño y comportamiento humano","p":5,"k":4,"d":1.0,"r":["DIAH215"]},
+{"c":"DIAM311","n":"Diseño paramétrico","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAP314","n":"Comunicación estratégica persuasiva","p":5,"k":4,"d":1.0,"r":["DIAP214"]},
+{"c":"DIAT316","n":"Taller de objetos I","p":5,"k":8,"d":1.0,"r":["DIAC213","DIAD212B"]},
+{"c":"DIAT317","n":"Taller de espacios III","p":5,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DISI317","n":"Semana i","p":5,"k":2,"d":0.5,"r":["DIAT226"]},
+{"c":"DIAI322","n":"Diseño y sustentabilidad","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DIAI324","n":"Diseñador como emprendedor","p":6,"k":4,"d":1.0,"r":["DIAI224A"]},
+{"c":"DIAM321","n":"Fabricación digital","p":6,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAT326","n":"Taller de objetos II","p":6,"k":8,"d":1.0,"r":["DIAI222","DIAM221"]},
+{"c":"DIAT327","n":"Taller de espacios IV","p":6,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DIAU323","n":"Diseño universal","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DITR329","n":"Electivo track 3","p":6,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH419","n":"Investigación cuantitativa y cualitativa","p":7,"k":6,"d":1.0,"r":["DIAH318"]},
+{"c":"DIAL412","n":"Tecnología de la iluminación","p":7,"k":6,"d":1.0,"r":["DIAC313"]},
+{"c":"DIAM411","n":"Acondicionamiento ambiental","p":7,"k":6,"d":1.0,"r":["DIAM311"]},
+{"c":"DIAM414","n":"Mercado y entorno","p":7,"k":4,"d":1.0,"r":["DIAP314"]},
+{"c":"DIAT416","n":"Taller de objetos III","p":7,"k":8,"d":1.0,"r":["DIAT316"]},
+{"c":"DIAT417","n":"Taller de espacios V","p":7,"k":14,"d":1.0,"r":["DIAT317"]},
+{"c":"DITR419","n":"Electivo track 4","p":7,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH428","n":"Seminario de investigación","p":8,"k":6,"d":1.0,"r":["DIAH419"]},
+{"c":"DIAI424","n":"Evaluación y gestión de proyectos","p":8,"k":6,"d":1.0,"r":["DIAM414"]},
+{"c":"DIAL422","n":"Proyectos de iluminación","p":8,"k":6,"d":1.0,"r":["DIAL412","DIAU323"]},
+{"c":"DIAT426","n":"Taller de objetos IV","p":8,"k":8,"d":1.0,"r":["DIAM311","DIAT326"]},
+{"c":"DICT426A","n":"Taller integrado / Lab interdisciplinario","p":8,"k":16,"d":1.0,"r":["DIAT327"]},
+{"c":"DIP428","n":"Pre práctica","p":8,"k":0,"d":0.5,"r":["DIAT327"]},
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAP514","n":"Práctica profesional","p":9,"k":6,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAT506A","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP13","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIAC213","DIAD212B","DIAG211B","DIAH215","DIAP214","DIAT216","DITR219","DIAH224","DIAI222","DIAI224A","DIAM221","DIAP224","DIAT226","DITR229","DIAC313","DIAD315","DIAH318","DIAM311","DIAP314","DIAT316","DIAT317","DISI317","DIAI322","DIAI324","DIAM321","DIAT326","DIAT327","DIAU323","DITR329","DIAH419","DIAL412","DIAM411","DIAM414","DIAT416","DIAT417","DITR419","DIAH428","DIAI424","DIAL422","DIAT426","DICT426A","DIP428"],"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DIP428","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DILD555","n":"Créditos extradisciplinares de libre elección","p":10,"k":8,"d":1.0,"r":[]}
+]},
+{"id":"1401S21A","min":30,"max":60,"ad":3,"tot":510,"cs":[
+{"c":"DIC111","n":"Representación","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC112","n":"Visualización de ideas","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC113","n":"Fotografía","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC115","n":"Historia del diseño","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIC116","n":"Prototipado material","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC117","n":"Composición y color","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC118","n":"Dibujo técnico","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC119","n":"Introducción al diseño para la innovación","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIDCP12","n":"Comunicación oral","p":1,"k":4,"d":0.5,"r":[]},
+{"c":"DIC121","n":"Análisis y representación de sistemas","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIC122","n":"Programación","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC124","n":"Fundamentos de la innovación","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC125","n":"Semiótica de la visualidad","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC126","n":"Producción de imágenes","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC127","n":"Producción audiovisual","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC129","n":"Taller de ideación y creatividad","p":2,"k":14,"d":1.0,"r":[]},
+{"c":"DIDCP11","n":"Comunicación escrita","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIDCP13","n":"Lectura crítica","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIAC213","n":"Procesos constructivos","p":3,"k":6,"d":1.0,"r":["DIC111","DIC116","DIC118"]},
+{"c":"DIAD212B","n":"Dibujo especializado","p":3,"k":4,"d":0.5,"r":["DIAG211B","DIC111"]},
+{"c":"DIAG211B","n":"Dibujo digital","p":3,"k":4,"d":0.5,"r":["DIC111","DIC118"]},
+{"c":"DIAH215","n":"Teoría del diseño","p":3,"k":4,"d":1.0,"r":["DIC115"]},
+{"c":"DIAP214","n":"Prototipado y validación","p":3,"k":4,"d":1.0,"r":[]},
+{"c":"DIAT216","n":"Taller de espacios y objetos I","p":3,"k":14,"d":1.0,"r":["DIC111","DIC116","DIC118","DIC129"]},
+{"c":"DITR219","n":"Electivo track 1","p":3,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH224","n":"Seminario de teoría e historia","p":4,"k":6,"d":1.0,"r":["DIAH215","DIC115"]},
+{"c":"DIAI222","n":"Procesos de producción industrial","p":4,"k":6,"d":1.0,"r":["DIC121"]},
+{"c":"DIAI224A","n":"Contexto y tendencias de la innovación","p":4,"k":4,"d":1.0,"r":[]},
+{"c":"DIAM221","n":"Modelos espaciales","p":4,"k":6,"d":1.0,"r":["DIAG211B"]},
+{"c":"DIAP224","n":"Práctica técnica","p":4,"k":6,"d":1.0,"r":["DIC111","DIC112","DIC113","DIC116","DIC117","DIC118","DIC129"]},
+{"c":"DIAT226","n":"Taller de espacios y objetos II","p":4,"k":14,"d":1.0,"r":["DIAT216","DIC112","DIC117"]},
+{"c":"DITR229","n":"Electivo track 2","p":4,"k":8,"d":1.0,"r":[]},
+{"c":"INGL4","n":"Inglés nivel 4","p":4,"k":0,"d":1.0,"r":[]},
+{"c":"DIAC313","n":"Modelos estructurales","p":5,"k":8,"d":1.0,"r":["DIAC213"]},
+{"c":"DIAD315","n":"Representación 3D","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAH318","n":"Diseño y comportamiento humano","p":5,"k":4,"d":1.0,"r":["DIAH215"]},
+{"c":"DIAM311","n":"Diseño paramétrico","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAP314","n":"Comunicación estratégica persuasiva","p":5,"k":4,"d":1.0,"r":["DIAP214"]},
+{"c":"DIAT316","n":"Taller de objetos I","p":5,"k":8,"d":1.0,"r":["DIAC213","DIAD212B"]},
+{"c":"DIAT317","n":"Taller de espacios III","p":5,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DISI317","n":"Semana i","p":5,"k":2,"d":0.5,"r":["DIAT226"]},
+{"c":"DIAI322","n":"Diseño y sustentabilidad","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DIAM321","n":"Fabricación digital","p":6,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAT326","n":"Taller de objetos II","p":6,"k":8,"d":1.0,"r":["DIAI222","DIAM221"]},
+{"c":"DIAT327","n":"Taller de espacios IV","p":6,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DIAU323","n":"Diseño universal","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DII326","n":"Design and entrepreneurship","p":6,"k":4,"d":1.0,"r":["DIAI224A","INGL4"]},
+{"c":"DITR329","n":"Electivo track 3","p":6,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH419","n":"Investigación cuantitativa y cualitativa","p":7,"k":6,"d":1.0,"r":["DIAH318"]},
+{"c":"DIAL412","n":"Tecnología de la iluminación","p":7,"k":6,"d":1.0,"r":["DIAC313"]},
+{"c":"DIAM411","n":"Acondicionamiento ambiental","p":7,"k":6,"d":1.0,"r":["DIAM311"]},
+{"c":"DIAM414","n":"Mercado y entorno","p":7,"k":4,"d":1.0,"r":["DIAP314"]},
+{"c":"DIAT416","n":"Taller de objetos III","p":7,"k":8,"d":1.0,"r":["DIAT316"]},
+{"c":"DIAT417","n":"Taller de espacios V","p":7,"k":14,"d":1.0,"r":["DIAT317"]},
+{"c":"DITR419","n":"Electivo track 4","p":7,"k":8,"d":1.0,"r":[]},
+{"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":8,"k":0,"d":1.0,"r":[]},
+{"c":"DIAH428","n":"Seminario de investigación","p":8,"k":6,"d":1.0,"r":["DIAH419"]},
+{"c":"DIAI424","n":"Evaluación y gestión de proyectos","p":8,"k":6,"d":1.0,"r":["DII326"]},
+{"c":"DIAL422","n":"Proyectos de iluminación","p":8,"k":6,"d":1.0,"r":["DIAL412","DIAU323"]},
+{"c":"DIAT426","n":"Taller de objetos IV","p":8,"k":8,"d":1.0,"r":["DIAM311","DIAT326"]},
+{"c":"DICT426A","n":"Taller integrado / Lab interdisciplinario","p":8,"k":16,"d":1.0,"r":["DIAT327"]},
+{"c":"DIP428A","n":"Pre práctica (diseño de espacios y objetos)","p":8,"k":0,"d":0.5,"r":["DIAT327"]},
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAP514A","n":"Práctica profesional (diseño de espacios y objetos)","p":9,"k":6,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAT506A","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP12","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP13","DIAC213","DIAD212B","DIAG211B","DIAH215","DIAP214","DIAT216","DITR219","DIAH224","DIAI222","DIAI224A","DIAM221","DIAP224","DIAT226","DITR229","INGL4","DIAC313","DIAD315","DIAH318","DIAM311","DIAP314","DIAT316","DIAT317","DISI317","DIAI322","DIAM321","DIAT326","DIAT327","DIAU323","DII326","DITR329","DIAH419","DIAL412","DIAM411","DIAM414","DIAT416","DIAT417","DITR419","CAPAC100","DIAH428","DIAI424","DIAL422","DIAT426","DICT426A","DIP428A"],"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP224","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DILD556","n":"Créditos extradisciplinares de libre elección","p":10,"k":16,"d":1.0,"r":[]}
+]},
+{"id":"1401S22A","min":30,"max":60,"ad":3,"tot":510,"cs":[
+{"c":"DIC111","n":"Representación","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC112","n":"Visualización de ideas","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC113","n":"Fotografía","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC115","n":"Historia del diseño","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIC116","n":"Prototipado material","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC117","n":"Composición y color","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC118","n":"Dibujo técnico","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC119","n":"Introducción al diseño para la innovación","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIDCP12","n":"Comunicación oral","p":1,"k":4,"d":0.5,"r":[]},
+{"c":"DIC121","n":"Análisis y representación de sistemas","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIC122","n":"Programación","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC124","n":"Fundamentos de la innovación","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC125","n":"Semiótica de la visualidad","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC126","n":"Producción de imágenes","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC127","n":"Producción audiovisual","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC129","n":"Taller de ideación y creatividad","p":2,"k":14,"d":1.0,"r":[]},
+{"c":"DIDCP11","n":"Comunicación escrita","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIDCP13","n":"Lectura crítica","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIAC213","n":"Procesos constructivos","p":3,"k":6,"d":1.0,"r":["DIC111","DIC116","DIC118"]},
+{"c":"DIAD212B","n":"Dibujo especializado","p":3,"k":4,"d":0.5,"r":["DIAG211B","DIC111"]},
+{"c":"DIAG211B","n":"Dibujo digital","p":3,"k":4,"d":0.5,"r":["DIC111","DIC118"]},
+{"c":"DIAH215","n":"Teoría del diseño","p":3,"k":4,"d":1.0,"r":["DIC115"]},
+{"c":"DIAP214","n":"Prototipado y validación","p":3,"k":4,"d":1.0,"r":[]},
+{"c":"DIAT216","n":"Taller de espacios y objetos I","p":3,"k":14,"d":1.0,"r":["DIC111","DIC116","DIC118","DIC129"]},
+{"c":"DITR219","n":"Electivo track 1","p":3,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH224","n":"Seminario de teoría e historia","p":4,"k":6,"d":1.0,"r":["DIAH215","DIC115"]},
+{"c":"DIAI222","n":"Procesos de producción industrial","p":4,"k":6,"d":1.0,"r":["DIC121"]},
+{"c":"DIAI224A","n":"Contexto y tendencias de la innovación","p":4,"k":4,"d":1.0,"r":[]},
+{"c":"DIAM221","n":"Modelos espaciales","p":4,"k":6,"d":1.0,"r":["DIAG211B"]},
+{"c":"DIAP224A","n":"Práctica técnica (diseño de espacios y objetos)","p":4,"k":6,"d":1.0,"r":["DIC111","DIC112","DIC113","DIC116","DIC117","DIC118","DIC129"]},
+{"c":"DIAT226","n":"Taller de espacios y objetos II","p":4,"k":14,"d":1.0,"r":["DIAT216","DIC112","DIC117"]},
+{"c":"DITR229","n":"Electivo track 2","p":4,"k":8,"d":1.0,"r":[]},
+{"c":"INGL4","n":"Inglés nivel 4","p":4,"k":0,"d":1.0,"r":[]},
+{"c":"DIAC313","n":"Modelos estructurales","p":5,"k":8,"d":1.0,"r":["DIAC213"]},
+{"c":"DIAD315","n":"Representación 3D","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAH318","n":"Diseño y comportamiento humano","p":5,"k":4,"d":1.0,"r":["DIAH215"]},
+{"c":"DIAM311","n":"Diseño paramétrico","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAP314","n":"Comunicación estratégica persuasiva","p":5,"k":4,"d":1.0,"r":["DIAP214"]},
+{"c":"DIAT316","n":"Taller de objetos I","p":5,"k":8,"d":1.0,"r":["DIAC213","DIAD212B"]},
+{"c":"DIAT317","n":"Taller de espacios III","p":5,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DISI317","n":"Semana i","p":5,"k":2,"d":0.5,"r":["DIAT226"]},
+{"c":"DIAI322","n":"Diseño y sustentabilidad","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DIAM321","n":"Fabricación digital","p":6,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAT326","n":"Taller de objetos II","p":6,"k":8,"d":1.0,"r":["DIAI222","DIAM221"]},
+{"c":"DIAT327","n":"Taller de espacios IV","p":6,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DIAU323","n":"Diseño universal","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DII326","n":"Design and entrepreneurship","p":6,"k":4,"d":1.0,"r":["DIAI224A","INGL4"]},
+{"c":"DITR329","n":"Electivo track 3","p":6,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH419","n":"Investigación cuantitativa y cualitativa","p":7,"k":6,"d":1.0,"r":["DIAH318"]},
+{"c":"DIAL412","n":"Tecnología de la iluminación","p":7,"k":6,"d":1.0,"r":["DIAC313"]},
+{"c":"DIAM411","n":"Acondicionamiento ambiental","p":7,"k":6,"d":1.0,"r":["DIAM311"]},
+{"c":"DIAM414","n":"Mercado y entorno","p":7,"k":4,"d":1.0,"r":["DIAP314"]},
+{"c":"DIAT416","n":"Taller de objetos III","p":7,"k":8,"d":1.0,"r":["DIAT316"]},
+{"c":"DIAT417","n":"Taller de espacios V","p":7,"k":14,"d":1.0,"r":["DIAT317"]},
+{"c":"DITR419","n":"Electivo track 4","p":7,"k":8,"d":1.0,"r":[]},
+{"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":8,"k":0,"d":1.0,"r":[]},
+{"c":"DIAH428","n":"Seminario de investigación","p":8,"k":6,"d":1.0,"r":["DIAH419"]},
+{"c":"DIAI424","n":"Evaluación y gestión de proyectos","p":8,"k":6,"d":1.0,"r":["DII326"]},
+{"c":"DIAL422","n":"Proyectos de iluminación","p":8,"k":6,"d":1.0,"r":["DIAL412","DIAU323"]},
+{"c":"DIAT426","n":"Taller de objetos IV","p":8,"k":8,"d":1.0,"r":["DIAM311","DIAT326"]},
+{"c":"DICT426A","n":"Taller integrado / Lab interdisciplinario","p":8,"k":16,"d":1.0,"r":["DIAT327"]},
+{"c":"DIP428A","n":"Pre práctica (diseño de espacios y objetos)","p":8,"k":0,"d":0.5,"r":["DIAT327"]},
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAP514A","n":"Práctica profesional (diseño de espacios y objetos)","p":9,"k":6,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DIAT506A","n":"Taller de título","p":9,"k":72,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP12","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP13","DIAC213","DIAD212B","DIAG211B","DIAH215","DIAP214","DIAT216","DITR219","DIAH224","DIAI222","DIAI224A","DIAM221","DIAP224A","DIAT226","DITR229","INGL4","DIAC313","DIAD315","DIAH318","DIAM311","DIAP314","DIAT316","DIAT317","DISI317","DIAI322","DIAM321","DIAT326","DIAT327","DIAU323","DII326","DITR329","DIAH419","DIAL412","DIAM411","DIAM414","DIAT416","DIAT417","DITR419","CAPAC100","DIAH428","DIAI424","DIAL422","DIAT426","DICT426A","DIP428A"],"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317","DITR219","DITR229","DITR329","DITR419"],"co":1},
+{"c":"DILD556","n":"Créditos extradisciplinares de libre elección","p":10,"k":16,"d":1.0,"r":[]}
+]},
+{"id":"1401S23A","min":30,"max":60,"ad":3,"tot":512,"cs":[
+{"c":"DIC111","n":"Representación","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC112","n":"Visualización de ideas","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC113","n":"Fotografía","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC115","n":"Historia del diseño","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIC116","n":"Prototipado material","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC117","n":"Composición y color","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC118","n":"Dibujo técnico","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC119","n":"Introducción al diseño para la innovación","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIDCP12","n":"Comunicación oral","p":1,"k":4,"d":0.5,"r":[]},
+{"c":"DIC121","n":"Análisis y representación de sistemas","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIC122","n":"Programación","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC124","n":"Fundamentos de la innovación","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC125","n":"Semiótica de la visualidad","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC126","n":"Producción de imágenes","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC127","n":"Producción audiovisual","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC129","n":"Taller de ideación y creatividad","p":2,"k":14,"d":1.0,"r":[]},
+{"c":"DIDCP11","n":"Comunicación escrita","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIDCP13","n":"Lectura crítica","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIAC213","n":"Procesos constructivos","p":3,"k":6,"d":1.0,"r":["DIC111","DIC116","DIC118"]},
+{"c":"DIAD212B","n":"Dibujo especializado","p":3,"k":4,"d":0.5,"r":["DIAG211B","DIC111"]},
+{"c":"DIAG211B","n":"Dibujo digital","p":3,"k":4,"d":0.5,"r":["DIC111","DIC118"]},
+{"c":"DIAH215","n":"Teoría del diseño","p":3,"k":4,"d":1.0,"r":["DIC115"]},
+{"c":"DIAP214","n":"Prototipado y validación","p":3,"k":4,"d":1.0,"r":[]},
+{"c":"DIAT216","n":"Taller de espacios y objetos I","p":3,"k":14,"d":1.0,"r":["DIC111","DIC116","DIC118","DIC129"]},
+{"c":"DILD219","n":"Créditos extradisciplinares de libre elección","p":3,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH224","n":"Seminario de teoría e historia","p":4,"k":6,"d":1.0,"r":["DIAH215","DIC115"]},
+{"c":"DIAI222","n":"Procesos de producción industrial","p":4,"k":6,"d":1.0,"r":["DIC121"]},
+{"c":"DIAI224A","n":"Contexto y tendencias de la innovación","p":4,"k":4,"d":1.0,"r":[]},
+{"c":"DIAM221","n":"Modelos espaciales","p":4,"k":6,"d":1.0,"r":["DIAG211B"]},
+{"c":"DIAP224A","n":"Práctica técnica (diseño de espacios y objetos)","p":4,"k":6,"d":1.0,"r":["DIC111","DIC112","DIC113","DIC116","DIC117","DIC118","DIC129"]},
+{"c":"DIAT226","n":"Taller de espacios y objetos II","p":4,"k":14,"d":1.0,"r":["DIAT216","DIC112","DIC117"]},
+{"c":"DILD229","n":"Créditos extradisciplinares de libre elección","p":4,"k":8,"d":1.0,"r":[]},
+{"c":"INGL4","n":"Inglés nivel 4","p":4,"k":0,"d":1.0,"r":[]},
+{"c":"DIAC313","n":"Modelos estructurales","p":5,"k":8,"d":1.0,"r":["DIAC213"]},
+{"c":"DIAD315","n":"Representación 3D","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAH318","n":"Diseño y comportamiento humano","p":5,"k":4,"d":1.0,"r":["DIAH215"]},
+{"c":"DIAM311","n":"Diseño paramétrico","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAP314","n":"Comunicación estratégica persuasiva","p":5,"k":4,"d":1.0,"r":["DIAP214"]},
+{"c":"DIAT316","n":"Taller de objetos I","p":5,"k":8,"d":1.0,"r":["DIAC213","DIAD212B"]},
+{"c":"DIAT317","n":"Taller de espacios III","p":5,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DISI317","n":"Semana i","p":5,"k":2,"d":0.5,"r":["DIAT226"]},
+{"c":"DIAI322","n":"Diseño y sustentabilidad","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DIAM321","n":"Fabricación digital","p":6,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAT326","n":"Taller de objetos II","p":6,"k":8,"d":1.0,"r":["DIAI222","DIAM221"]},
+{"c":"DIAT327","n":"Taller de espacios IV","p":6,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DIAU323","n":"Diseño universal","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DII326","n":"Design and entrepreneurship","p":6,"k":4,"d":1.0,"r":["DIAI224A","INGL4"]},
+{"c":"DILD329","n":"Créditos extradisciplinares de libre elección","p":6,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH419","n":"Investigación cuantitativa y cualitativa","p":7,"k":6,"d":1.0,"r":["DIAH318"]},
+{"c":"DIAL412","n":"Tecnología de la iluminación","p":7,"k":6,"d":1.0,"r":["DIAC313"]},
+{"c":"DIAM411","n":"Acondicionamiento ambiental","p":7,"k":6,"d":1.0,"r":["DIAM311"]},
+{"c":"DIAM414","n":"Mercado y entorno","p":7,"k":4,"d":1.0,"r":["DIAP314"]},
+{"c":"DIAT416","n":"Taller de objetos III","p":7,"k":8,"d":1.0,"r":["DIAT316"]},
+{"c":"DIAT417","n":"Taller de espacios V","p":7,"k":14,"d":1.0,"r":["DIAT317"]},
+{"c":"DILD419","n":"Créditos extradisciplinares de libre elección","p":7,"k":8,"d":1.0,"r":[]},
+{"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":8,"k":0,"d":1.0,"r":[]},
+{"c":"DIAH428","n":"Seminario de investigación","p":8,"k":6,"d":1.0,"r":["DIAH419"]},
+{"c":"DIAI424","n":"Evaluación y gestión de proyectos","p":8,"k":6,"d":1.0,"r":["DII326"]},
+{"c":"DIAL422","n":"Proyectos de iluminación","p":8,"k":6,"d":1.0,"r":["DIAL412","DIAU323"]},
+{"c":"DIAT426","n":"Taller de objetos IV","p":8,"k":8,"d":1.0,"r":["DIAM311","DIAT326"]},
+{"c":"DICT426A","n":"Taller integrado / Lab interdisciplinario","p":8,"k":16,"d":1.0,"r":["DIAT327"]},
+{"c":"DIP428A","n":"Pre práctica (diseño de espacios y objetos)","p":8,"k":0,"d":0.5,"r":["DIAT327"]},
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317"],"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317"],"co":1},
+{"c":"DIAP505A","n":"Práctica profesional (diseño de espacios y objetos)","p":9,"k":20,"d":2.0,"r":[],"co":1},
+{"c":"DIAT504A","n":"Taller de título","p":9,"k":60,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP12","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP13","DIAC213","DIAD212B","DIAG211B","DIAH215","DIAP214","DIAT216","DILD219","DIAH224","DIAI222","DIAI224A","DIAM221","DIAP224A","DIAT226","DILD229","INGL4","DIAC313","DIAD315","DIAH318","DIAM311","DIAP314","DIAT316","DIAT317","DISI317","DIAI322","DIAM321","DIAT326","DIAT327","DIAU323","DII326","DILD329","DIAH419","DIAL412","DIAM411","DIAM414","DIAT416","DIAT417","DILD419","CAPAC100","DIAH428","DIAI424","DIAL422","DIAT426","DICT426A","DIP428A"],"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317"],"co":1},
+{"c":"DILD556","n":"Créditos extradisciplinares de libre elección","p":10,"k":16,"d":1.0,"r":[]}
+]},
+{"id":"1401S24A","min":30,"max":60,"ad":3,"tot":512,"cs":[
+{"c":"DIC111","n":"Representación","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC112","n":"Visualización de ideas","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC113","n":"Fotografía","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC115","n":"Historia del diseño","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIC116","n":"Prototipado material","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC117","n":"Composición y color","p":1,"k":6,"d":0.5,"r":[]},
+{"c":"DIC118","n":"Dibujo técnico","p":1,"k":8,"d":0.5,"r":[]},
+{"c":"DIC119","n":"Introducción al diseño para la innovación","p":1,"k":6,"d":1.0,"r":[]},
+{"c":"DIDCP12","n":"Comunicación oral","p":1,"k":4,"d":0.5,"r":[]},
+{"c":"INGP1","n":"Inglés nivel A2-","p":1,"k":0,"d":1.0,"r":[]},
+{"c":"DIC121","n":"Análisis y representación de sistemas","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIC122","n":"Programación","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC124","n":"Fundamentos de la innovación","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC125","n":"Semiótica de la visualidad","p":2,"k":4,"d":1.0,"r":[]},
+{"c":"DIC126","n":"Producción de imágenes","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC127","n":"Producción audiovisual","p":2,"k":6,"d":0.5,"r":[]},
+{"c":"DIC129","n":"Taller de ideación y creatividad","p":2,"k":14,"d":1.0,"r":[]},
+{"c":"DIDCP11","n":"Comunicación escrita","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIDCP13","n":"Lectura crítica","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"INGP2","n":"Inglés nivel A2+","p":2,"k":0,"d":1.0,"r":["INGP1"]},
+{"c":"DIAC213","n":"Procesos constructivos","p":3,"k":6,"d":1.0,"r":["DIC111","DIC116","DIC118"]},
+{"c":"DIAD212B","n":"Dibujo especializado","p":3,"k":4,"d":0.5,"r":["DIAG211B","DIC111"]},
+{"c":"DIAG211B","n":"Dibujo digital","p":3,"k":4,"d":0.5,"r":["DIC111","DIC118"]},
+{"c":"DIAH215","n":"Teoría del diseño","p":3,"k":4,"d":1.0,"r":["DIC115"]},
+{"c":"DIAP214","n":"Prototipado y validación","p":3,"k":4,"d":1.0,"r":[]},
+{"c":"DIAT216","n":"Taller de espacios y objetos I","p":3,"k":14,"d":1.0,"r":["DIC111","DIC116","DIC118","DIC129"]},
+{"c":"DILD219","n":"Créditos extradisciplinares de libre elección","p":3,"k":8,"d":1.0,"r":[]},
+{"c":"INGP3","n":"Inglés nivel B1-","p":3,"k":0,"d":1.0,"r":["INGP2"]},
+{"c":"DIAH224","n":"Seminario de teoría e historia","p":4,"k":6,"d":1.0,"r":["DIAH215","DIC115"]},
+{"c":"DIAI222","n":"Procesos de producción industrial","p":4,"k":6,"d":1.0,"r":["DIC121"]},
+{"c":"DIAI224A","n":"Contexto y tendencias de la innovación","p":4,"k":4,"d":1.0,"r":[]},
+{"c":"DIAM221","n":"Modelos espaciales","p":4,"k":6,"d":1.0,"r":["DIAG211B"]},
+{"c":"DIAP224A","n":"Práctica técnica (diseño de espacios y objetos)","p":4,"k":6,"d":1.0,"r":["DIC111","DIC112","DIC113","DIC116","DIC117","DIC118","DIC129"]},
+{"c":"DIAT226","n":"Taller de espacios y objetos II","p":4,"k":14,"d":1.0,"r":["DIAT216","DIC112","DIC117"]},
+{"c":"DILD229","n":"Créditos extradisciplinares de libre elección","p":4,"k":8,"d":1.0,"r":[]},
+{"c":"INGP4","n":"Inglés nivel B1+","p":4,"k":0,"d":1.0,"r":["INGP3"]},
+{"c":"DIAC313","n":"Modelos estructurales","p":5,"k":8,"d":1.0,"r":["DIAC213"]},
+{"c":"DIAD315","n":"Representación 3D","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAH318","n":"Diseño y comportamiento humano","p":5,"k":4,"d":1.0,"r":["DIAH215"]},
+{"c":"DIAM311","n":"Diseño paramétrico","p":5,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAP314","n":"Comunicación estratégica persuasiva","p":5,"k":4,"d":1.0,"r":["DIAP214"]},
+{"c":"DIAT316","n":"Taller de objetos I","p":5,"k":8,"d":1.0,"r":["DIAC213","DIAD212B"]},
+{"c":"DIAT317","n":"Taller de espacios III","p":5,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DISI317","n":"Semana i","p":5,"k":2,"d":0.5,"r":["DIAT226"]},
+{"c":"DIAI322","n":"Diseño y sustentabilidad","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DIAM321","n":"Fabricación digital","p":6,"k":6,"d":1.0,"r":["DIAM221"]},
+{"c":"DIAT326","n":"Taller de objetos II","p":6,"k":8,"d":1.0,"r":["DIAI222","DIAM221"]},
+{"c":"DIAT327","n":"Taller de espacios IV","p":6,"k":14,"d":1.0,"r":["DIAT226"]},
+{"c":"DIAU323","n":"Diseño universal","p":6,"k":6,"d":1.0,"r":["DIAI222"]},
+{"c":"DII326","n":"Design and entrepreneurship","p":6,"k":4,"d":1.0,"r":["DIAI224A","INGP4"]},
+{"c":"DILD329","n":"Créditos extradisciplinares de libre elección","p":6,"k":8,"d":1.0,"r":[]},
+{"c":"DIAH419","n":"Investigación cuantitativa y cualitativa","p":7,"k":6,"d":1.0,"r":["DIAH318"]},
+{"c":"DIAL412","n":"Tecnología de la iluminación","p":7,"k":6,"d":1.0,"r":["DIAC313"]},
+{"c":"DIAM411","n":"Acondicionamiento ambiental","p":7,"k":6,"d":1.0,"r":["DIAM311"]},
+{"c":"DIAM414","n":"Mercado y entorno","p":7,"k":4,"d":1.0,"r":["DIAP314"]},
+{"c":"DIAT416","n":"Taller de objetos III","p":7,"k":8,"d":1.0,"r":["DIAT316"]},
+{"c":"DIAT417","n":"Taller de espacios V","p":7,"k":14,"d":1.0,"r":["DIAT317"]},
+{"c":"DILD419","n":"Créditos extradisciplinares de libre elección","p":7,"k":8,"d":1.0,"r":[]},
+{"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":8,"k":0,"d":1.0,"r":[]},
+{"c":"DIAH428","n":"Seminario de investigación","p":8,"k":6,"d":1.0,"r":["DIAH419"]},
+{"c":"DIAI424","n":"Evaluación y gestión de proyectos","p":8,"k":6,"d":1.0,"r":["DII326"]},
+{"c":"DIAL422","n":"Proyectos de iluminación","p":8,"k":6,"d":1.0,"r":["DIAL412","DIAU323"]},
+{"c":"DIAT426","n":"Taller de objetos IV","p":8,"k":8,"d":1.0,"r":["DIAM311","DIAT326"]},
+{"c":"DICT426A","n":"Taller integrado / Lab interdisciplinario","p":8,"k":16,"d":1.0,"r":["DIAT327"]},
+{"c":"DIP428A","n":"Pre práctica (diseño de espacios y objetos)","p":8,"k":0,"d":0.5,"r":["DIAT327"]},
+{"c":"DIAM512B","n":"Propiedad intelectual e industrial","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317"],"co":1},
+{"c":"DIAN513B","n":"Administración de negocios y financiamiento","p":9,"k":4,"d":0.5,"r":["DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317"],"co":1},
+{"c":"DIAP505A","n":"Práctica profesional (diseño de espacios y objetos)","p":9,"k":20,"d":2.0,"r":[],"co":1},
+{"c":"DIAT504A","n":"Taller de título","p":9,"k":60,"d":2.0,"r":["DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIDCP12","INGP1","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP13","INGP2","DIAC213","DIAD212B","DIAG211B","DIAH215","DIAP214","DIAT216","DILD219","INGP3","DIAH224","DIAI222","DIAI224A","DIAM221","DIAP224A","DIAT226","DILD229","INGP4","DIAC313","DIAD315","DIAH318","DIAM311","DIAP314","DIAT316","DIAT317","DISI317","DIAI322","DIAM321","DIAT326","DIAT327","DIAU323","DII326","DILD329","DIAH419","DIAL412","DIAM411","DIAM414","DIAT416","DIAT417","DILD419","CAPAC100","DIAH428","DIAI424","DIAL422","DIAT426","DICT426A","DIP428A"],"co":1},
+{"c":"DIS517B","n":"Ética profesional","p":9,"k":4,"d":0.5,"r":["CAPAC100","DIAC213","DIAC313","DIAD212B","DIAD315","DIAG211B","DIAH215","DIAH224","DIAH318","DIAH419","DIAH428","DIAI222","DIAI224A","DIAI322","DIAI424","DIAL412","DIAL422","DIAM221","DIAM311","DIAM321","DIAM411","DIAM414","DIAP214","DIAP314","DIAT216","DIAT226","DIAT316","DIAT317","DIAT326","DIAT327","DIAT416","DIAT417","DIAT426","DIAU323","DIC111","DIC112","DIC113","DIC115","DIC116","DIC117","DIC118","DIC119","DIC121","DIC122","DIC124","DIC125","DIC126","DIC127","DIC129","DIDCP11","DIDCP12","DIDCP13","DII326","DISI317"],"co":1},
+{"c":"DILD556","n":"Créditos extradisciplinares de libre elección","p":10,"k":16,"d":1.0,"r":[]}
+]},
+{"id":"1401S25A","min":30,"max":60,"ad":3,"tot":494,"cs":[
+{"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":1,"k":0,"d":1.0,"r":[]},
+{"c":"DICO111","n":"Fundamentos del diseño","p":1,"k":14,"d":1.0,"r":[]},
+{"c":"DICO112","n":"Observación y pensamiento sistémico","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO113","n":"Representación visual","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO114","n":"Tecnologías para prototipar","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO115","n":"Historia del diseño","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DIDCP12","n":"Comunicación oral","p":1,"k":4,"d":0.5,"r":[]},
+{"c":"INGP1","n":"Inglés nivel A2-","p":1,"k":0,"d":1.0,"r":[]},
+{"c":"DICO121","n":"Taller de ideación y creatividad","p":2,"k":14,"d":1.0,"r":["DICO111"]},
+{"c":"DICO122","n":"Fundamentos de investigación","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DICO123","n":"Representación digital","p":2,"k":8,"d":1.0,"r":["DICO113"]},
+{"c":"DICO124","n":"Pensamiento computacional y programación","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DICO125","n":"Diseño contemporáneo","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DIDCP11","n":"Comunicación escrita","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIDCP13","n":"Lectura crítica","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"INGP2","n":"Inglés nivel A2+","p":2,"k":0,"d":1.0,"r":["INGP1"]},
+{"c":"DIEO211","n":"Taller de espacios y objetos I","p":3,"k":14,"d":1.0,"r":["DICO121"]},
+{"c":"DIEO213","n":"Procesos de producción","p":3,"k":8,"d":1.0,"r":["DICO114"]},
+{"c":"DIEO214","n":"Modelos espaciales","p":3,"k":8,"d":1.0,"r":["DICO123"]},
+{"c":"DILD219","n":"Créditos extradisciplinares de libre elección","p":3,"k":8,"d":1.0,"r":[]},
+{"c":"DITR212","n":"Métodos de investigación","p":3,"k":8,"d":1.0,"r":["DICO112"]},
+{"c":"DITR215","n":"Innovación desde el diseño","p":3,"k":8,"d":1.0,"r":["DICO115"]},
+{"c":"INGP3","n":"Inglés nivel B1-","p":3,"k":0,"d":1.0,"r":["INGP2"]},
+{"c":"DIEO221","n":"Taller de espacios y objetos II","p":4,"k":14,"d":1.0,"r":["DIEO211"]},
+{"c":"DIEO223","n":"Modelos estructurales","p":4,"k":8,"d":1.0,"r":["DICO114"]},
+{"c":"DIEO224","n":"Representación tecnológica","p":4,"k":8,"d":1.0,"r":["DIEO214"]},
+{"c":"DIEO225","n":"Gestión de la sostenibilidad en diseño","p":4,"k":8,"d":1.0,"r":["DICO125"]},
+{"c":"DILD229","n":"Créditos extradisciplinares de libre elección","p":4,"k":8,"d":1.0,"r":[]},
+{"c":"DITR222","n":"Investigación cualitativa","p":4,"k":8,"d":1.0,"r":["CAPAC100","DICO122"]},
+{"c":"INGP4","n":"Inglés nivel B1+","p":4,"k":0,"d":1.0,"r":["INGP3"]},
+{"c":"DIEO311","n":"Taller de espacios y objetos III","p":5,"k":14,"d":1.0,"r":["DIEO221"]},
+{"c":"DIEO312","n":"Acondicionamiento ambiental","p":5,"k":8,"d":1.0,"r":["DIEO213"]},
+{"c":"DIEO313","n":"Diseño paramétrico","p":5,"k":8,"d":1.0,"r":["DIEO214"]},
+{"c":"DIEO315","n":"Práctica técnica","p":5,"k":0,"d":1.0,"r":["DIEO211"]},
+{"c":"DILD319","n":"Créditos extradisciplinares de libre elección","p":5,"k":8,"d":1.0,"r":[]},
+{"c":"DITR314","n":"Administración y gestión de empresas","p":5,"k":8,"d":1.0,"r":["DITR215"]},
+{"c":"INGP5","n":"Inglés nivel B2-","p":5,"k":0,"d":1.0,"r":["INGP4"]},
+{"c":"DIEO321","n":"Taller IV integrado","p":6,"k":10,"d":1.0,"r":["DIEO221"]},
+{"c":"DIEO323","n":"Diseño universal","p":6,"k":8,"d":1.0,"r":["DIEO223"]},
+{"c":"DIEO324","n":"Fabricación digital","p":6,"k":8,"d":1.0,"r":["DIEO224"]},
+{"c":"DISI329","n":"Semana i","p":6,"k":2,"d":0.5,"r":["DIEO221"]},
+{"c":"DITR322","n":"Data driven design","p":6,"k":8,"d":1.0,"r":["DITR212","INGP4"]},
+{"c":"DITR325","n":"Mercado y entorno","p":6,"k":8,"d":1.0,"r":["DIEO225"]},
+{"c":"DIEO411","n":"Taller de espacios y objetos V","p":7,"k":14,"d":1.0,"r":["DIEO311"]},
+{"c":"DIEO413","n":"Objetos industriales","p":7,"k":8,"d":1.0,"r":["DIEO312"]},
+{"c":"DIEO414","n":"Tecnología de iluminación","p":7,"k":8,"d":1.0,"r":["DIEO313"]},
+{"c":"DIEO416","n":"Curso minor 1","p":7,"k":8,"d":1.0,"r":["DIEO311"]},
+{"c":"DITR412","n":"Ética, normativa y transferencia","p":7,"k":8,"d":1.0,"r":["DITR212","DITR222"]},
+{"c":"DITR415","n":"Marketing","p":7,"k":8,"d":1.0,"r":["DITR314"]},
+{"c":"DIEO421","n":"Taller de espacios y objetos VI","p":8,"k":14,"d":1.0,"r":["DIEO321"]},
+{"c":"DIEO423","n":"Objetos sustentables","p":8,"k":8,"d":1.0,"r":["DIEO323"]},
+{"c":"DIEO424","n":"Proyectos de iluminación","p":8,"k":8,"d":1.0,"r":["DIEO414"]},
+{"c":"DIEO426","n":"Curso minor 2","p":8,"k":8,"d":1.0,"r":[]},
+{"c":"DITR422","n":"Seminario de investigación","p":8,"k":8,"d":1.0,"r":["DITR222","DITR322"]},
+{"c":"DITR425","n":"Design and entrepreneurship","p":8,"k":8,"d":1.0,"r":["DITR325","INGP5"]},
+{"c":"DIEO501","n":"Taller de título","p":9,"k":60,"d":2.0,"r":["CAPAC100","DICO111","DICO112","DICO113","DICO114","DICO115","DIDCP12","INGP1","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP13","INGP2","DIEO211","DIEO213","DIEO214","DILD219","DITR212","DITR215","INGP3","DIEO221","DIEO223","DIEO224","DIEO225","DILD229","DITR222","INGP4","DIEO311","DIEO312","DIEO313","DIEO315","DILD319","DITR314","INGP5","DIEO321","DIEO323","DIEO324","DISI329","DITR322","DITR325","DIEO411","DIEO413","DIEO414","DIEO416","DITR412","DITR415","DIEO421","DIEO423","DIEO424","DIEO426","DITR422","DITR425"],"co":1},
+{"c":"DIEO512","n":"Objetos tecnológicos","p":9,"k":8,"d":1.0,"r":["DIEO413"],"co":1},
+{"c":"DIEO514","n":"Curso minor 3","p":9,"k":8,"d":1.0,"r":[],"co":1},
+{"c":"DIEO515","n":"Práctica profesional","p":9,"k":0,"d":1.0,"r":["DIEO421"],"co":1},
+{"c":"DITR513","n":"Estrategia de negocios","p":9,"k":8,"d":1.0,"r":["DICO111","DICO112","DICO113","DICO114","DICO115","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP12","DIDCP13","DIEO211","DIEO213","DIEO214","DIEO221","DIEO223","DIEO224","DIEO225","DIEO311","DIEO312","DIEO313","DIEO315","DIEO321","DIEO323","DIEO324","DIEO411","DIEO413","DIEO414","DIEO416","DIEO421","DIEO423","DIEO424","DIEO426","DILD219","DILD229","DILD319","DISI329","DITR212","DITR215","DITR222","DITR314","DITR322","DITR325","DITR412","DITR415","DITR422","DITR425","INGP1","INGP2","INGP3","INGP4","INGP5"],"co":1}
+]},
+{"id":"1401S25AB","min":30,"max":60,"ad":3,"tot":576,"cs":[
+{"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":1,"k":0,"d":1.0,"r":[]},
+{"c":"DICO111","n":"Fundamentos del diseño","p":1,"k":14,"d":1.0,"r":[]},
+{"c":"DICO112","n":"Observación y pensamiento sistémico","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO113","n":"Representación visual","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO114","n":"Tecnologías para prototipar","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO115","n":"Historia del diseño","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DIDCP12","n":"Comunicación oral","p":1,"k":4,"d":0.5,"r":[]},
+{"c":"INGP1","n":"Inglés nivel A2-","p":1,"k":0,"d":1.0,"r":[]},
+{"c":"DICO121","n":"Taller de ideación y creatividad","p":2,"k":14,"d":1.0,"r":["DICO111"]},
+{"c":"DICO122","n":"Fundamentos de investigación","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DICO123","n":"Representación digital","p":2,"k":8,"d":1.0,"r":["DICO113"]},
+{"c":"DICO124","n":"Pensamiento computacional y programación","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DICO125","n":"Diseño contemporáneo","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DIDCP11","n":"Comunicación escrita","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIDCP13","n":"Lectura crítica","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"INGP2","n":"Inglés nivel A2+","p":2,"k":0,"d":1.0,"r":["INGP1"]},
+{"c":"DIEO211","n":"Taller de espacios y objetos I","p":3,"k":14,"d":1.0,"r":["DICO121"]},
+{"c":"DIEO213","n":"Procesos de producción","p":3,"k":8,"d":1.0,"r":["DICO114"]},
+{"c":"DIEO214","n":"Modelos espaciales","p":3,"k":8,"d":1.0,"r":["DICO123"]},
+{"c":"DILD219","n":"Créditos extradisciplinares de libre elección","p":3,"k":8,"d":1.0,"r":[]},
+{"c":"DITR212","n":"Métodos de investigación","p":3,"k":8,"d":1.0,"r":["DICO112"]},
+{"c":"DITR215","n":"Innovación desde el diseño","p":3,"k":8,"d":1.0,"r":["DICO115"]},
+{"c":"INGP3","n":"Inglés nivel B1-","p":3,"k":0,"d":1.0,"r":["INGP2"]},
+{"c":"DIEO221","n":"Taller de espacios y objetos II","p":4,"k":14,"d":1.0,"r":["DIEO211"]},
+{"c":"DIEO223","n":"Modelos estructurales","p":4,"k":8,"d":1.0,"r":["DICO114"]},
+{"c":"DIEO224","n":"Representación tecnológica","p":4,"k":8,"d":1.0,"r":["DIEO214"]},
+{"c":"DIEO225","n":"Gestión de la sostenibilidad en diseño","p":4,"k":8,"d":1.0,"r":["DICO125"]},
+{"c":"DILD229","n":"Créditos extradisciplinares de libre elección","p":4,"k":8,"d":1.0,"r":[]},
+{"c":"DITR222","n":"Investigación cualitativa","p":4,"k":8,"d":1.0,"r":["CAPAC100","DICO122"]},
+{"c":"INGP4","n":"Inglés nivel B1+","p":4,"k":0,"d":1.0,"r":["INGP3"]},
+{"c":"DIEO311","n":"Taller de espacios y objetos III","p":5,"k":14,"d":1.0,"r":["DIEO221"]},
+{"c":"DIEO312","n":"Acondicionamiento ambiental","p":5,"k":8,"d":1.0,"r":["DIEO213"]},
+{"c":"DIEO313","n":"Diseño paramétrico","p":5,"k":8,"d":1.0,"r":["DIEO214"]},
+{"c":"DIEO315","n":"Práctica técnica","p":5,"k":0,"d":1.0,"r":["DIEO211"]},
+{"c":"DIGR316","n":"Laboratorio de tipografía","p":5,"k":8,"d":1.0,"r":["DICO111"]},
+{"c":"DIGR317","n":"Exploración gráfica","p":5,"k":8,"d":1.0,"r":["DICO113"]},
+{"c":"DITR314","n":"Administración y gestión de empresas","p":5,"k":8,"d":1.0,"r":["DITR215"]},
+{"c":"INGP5","n":"Inglés nivel B2-","p":5,"k":0,"d":1.0,"r":["INGP4"]},
+{"c":"DIEO321","n":"Taller IV integrado","p":6,"k":10,"d":1.0,"r":["DIEO221"]},
+{"c":"DIEO323","n":"Diseño universal","p":6,"k":8,"d":1.0,"r":["DIEO223"]},
+{"c":"DIEO324","n":"Fabricación digital","p":6,"k":8,"d":1.0,"r":["DIEO224"]},
+{"c":"DIGR324","n":"Gráfica en movimiento","p":6,"k":8,"d":1.0,"r":["DIGR317"]},
+{"c":"DIGR327","n":"Fundamentos del diseño UX / UI","p":6,"k":8,"d":1.0,"r":["DICO124"]},
+{"c":"DISI329","n":"Semana i","p":6,"k":2,"d":0.5,"r":["DIEO221"]},
+{"c":"DITR322","n":"Data driven design","p":6,"k":8,"d":1.0,"r":["DITR212","INGP4"]},
+{"c":"DIEO411","n":"Taller de espacios y objetos V","p":7,"k":14,"d":1.0,"r":["DIEO311"]},
+{"c":"DIEO413","n":"Objetos industriales","p":7,"k":8,"d":1.0,"r":["DIEO312"]},
+{"c":"DIEO414","n":"Tecnología de iluminación","p":7,"k":8,"d":1.0,"r":["DIEO313"]},
+{"c":"DIGR417","n":"Procesos de producción y ciclo de vida","p":7,"k":8,"d":1.0,"r":["DITR215"]},
+{"c":"DIGR418","n":"Proyectos digitales","p":7,"k":8,"d":1.0,"r":["DIGR327"]},
+{"c":"DITR412","n":"Ética, normativa y transferencia","p":7,"k":8,"d":1.0,"r":["DITR212","DITR222"]},
+{"c":"DIEO421","n":"Taller de espacios y objetos VI","p":8,"k":14,"d":1.0,"r":["DIEO321"]},
+{"c":"DIEO423","n":"Objetos sustentables","p":8,"k":8,"d":1.0,"r":["DIEO323"]},
+{"c":"DIEO424","n":"Proyectos de iluminación","p":8,"k":8,"d":1.0,"r":["DIEO414"]},
+{"c":"DIGR427","n":"Taller gráfico III","p":8,"k":14,"d":1.0,"r":[]},
+{"c":"DITR426","n":"Mercado y entorno","p":8,"k":8,"d":1.0,"r":["DIEO225"]},
+{"c":"DIEO515","n":"Práctica profesional","p":9,"k":0,"d":1.0,"r":["DIEO421"]},
+{"c":"DIGR516","n":"Taller gráfico V","p":9,"k":14,"d":1.0,"r":["DIGR427"]},
+{"c":"DIGR517","n":"Dirección de arte","p":9,"k":8,"d":1.0,"r":["DIGR427"]},
+{"c":"DIGR518","n":"Diseño de información","p":9,"k":8,"d":1.0,"r":["DITR322"]},
+{"c":"DITR513","n":"Estrategia de negocios","p":9,"k":8,"d":1.0,"r":["DICO111","DICO112","DICO113","DICO114","DICO115","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP12","DIDCP13","DIEO211","DIEO213","DIEO214","DIEO221","DIEO223","DIEO224","DIEO225","DIEO311","DIEO312","DIEO313","DIEO315","DIEO321","DIEO323","DIEO324","DIEO411","DIEO413","DIEO414","DIEO421","DIEO423","DIEO424","DIGR316","DIGR317","DIGR324","DIGR327","DIGR417","DIGR418","DIGR427","DILD219","DILD229","DISI329","DITR212","DITR215","DITR222","DITR314","DITR322","DITR412","DITR426","INGP1","INGP2","INGP3","INGP4","INGP5"]},
+{"c":"DITR519","n":"Marketing","p":9,"k":8,"d":1.0,"r":["DITR314"]},
+{"c":"DIGR521","n":"Taller gráfico VI","p":10,"k":14,"d":1.0,"r":["DIEO321"]},
+{"c":"DIGR524","n":"Diseño de servicios","p":10,"k":8,"d":1.0,"r":[]},
+{"c":"DIGR525","n":"Packaging","p":10,"k":8,"d":1.0,"r":["DIGR417"]},
+{"c":"DITR522","n":"Seminario de investigación","p":10,"k":8,"d":1.0,"r":["DITR222","DITR322"]},
+{"c":"DITR523","n":"Design and entrepreneurship","p":10,"k":8,"d":1.0,"r":["DITR426","INGP5"]},
+{"c":"DIE611B","n":"Taller de título doble mención","p":11,"k":60,"d":1.0,"r":["CAPAC100","DICO111","DICO112","DICO113","DICO114","DICO115","DIDCP12","INGP1","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP13","INGP2","DIEO211","DIEO213","DIEO214","DILD219","DITR212","DITR215","INGP3","DIEO221","DIEO223","DIEO224","DIEO225","DILD229","DITR222","INGP4","DIEO311","DIEO312","DIEO313","DIEO315","DIGR316","DIGR317","DITR314","INGP5","DIEO321","DIEO323","DIEO324","DIGR324","DIGR327","DISI329","DITR322","DIEO411","DIEO413","DIEO414","DIGR417","DIGR418","DITR412","DIEO421","DIEO423","DIEO424","DIGR427","DITR426","DITR522"],"co":1}
+]},
+{"id":"1401S25AC","min":30,"max":60,"ad":3,"tot":576,"cs":[
+{"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":1,"k":0,"d":1.0,"r":[]},
+{"c":"DICO111","n":"Fundamentos del diseño","p":1,"k":14,"d":1.0,"r":[]},
+{"c":"DICO112","n":"Observación y pensamiento sistémico","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO113","n":"Representación visual","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO114","n":"Tecnologías para prototipar","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO115","n":"Historia del diseño","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DIDCP12","n":"Comunicación oral","p":1,"k":4,"d":0.5,"r":[]},
+{"c":"INGP1","n":"Inglés nivel A2-","p":1,"k":0,"d":1.0,"r":[]},
+{"c":"DICO121","n":"Taller de ideación y creatividad","p":2,"k":14,"d":1.0,"r":["DICO111"]},
+{"c":"DICO122","n":"Fundamentos de investigación","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DICO123","n":"Representación digital","p":2,"k":8,"d":1.0,"r":["DICO113"]},
+{"c":"DICO124","n":"Pensamiento computacional y programación","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DICO125","n":"Diseño contemporáneo","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DIDCP11","n":"Comunicación escrita","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIDCP13","n":"Lectura crítica","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"INGP2","n":"Inglés nivel A2+","p":2,"k":0,"d":1.0,"r":["INGP1"]},
+{"c":"DIEO211","n":"Taller de espacios y objetos I","p":3,"k":14,"d":1.0,"r":["DICO121"]},
+{"c":"DIEO213","n":"Procesos de producción","p":3,"k":8,"d":1.0,"r":["DICO114"]},
+{"c":"DIEO214","n":"Modelos espaciales","p":3,"k":8,"d":1.0,"r":["DICO123"]},
+{"c":"DILD219","n":"Créditos extradisciplinares de libre elección","p":3,"k":8,"d":1.0,"r":[]},
+{"c":"DITR212","n":"Métodos de investigación","p":3,"k":8,"d":1.0,"r":["DICO112"]},
+{"c":"DITR215","n":"Innovación desde el diseño","p":3,"k":8,"d":1.0,"r":["DICO115"]},
+{"c":"INGP3","n":"Inglés nivel B1-","p":3,"k":0,"d":1.0,"r":["INGP2"]},
+{"c":"DIEO221","n":"Taller de espacios y objetos II","p":4,"k":14,"d":1.0,"r":["DIEO211"]},
+{"c":"DIEO223","n":"Modelos estructurales","p":4,"k":8,"d":1.0,"r":["DICO114"]},
+{"c":"DIEO224","n":"Representación tecnológica","p":4,"k":8,"d":1.0,"r":["DIEO214"]},
+{"c":"DIEO225","n":"Gestión de la sostenibilidad en diseño","p":4,"k":8,"d":1.0,"r":["DICO125"]},
+{"c":"DILD229","n":"Créditos extradisciplinares de libre elección","p":4,"k":8,"d":1.0,"r":[]},
+{"c":"DITR222","n":"Investigación cualitativa","p":4,"k":8,"d":1.0,"r":["CAPAC100","DICO122"]},
+{"c":"INGP4","n":"Inglés nivel B1+","p":4,"k":0,"d":1.0,"r":["INGP3"]},
+{"c":"DIEO311","n":"Taller de espacios y objetos III","p":5,"k":14,"d":1.0,"r":["DIEO221"]},
+{"c":"DIEO312","n":"Acondicionamiento ambiental","p":5,"k":8,"d":1.0,"r":["DIEO213"]},
+{"c":"DIEO313","n":"Diseño paramétrico","p":5,"k":8,"d":1.0,"r":["DIEO214"]},
+{"c":"DIEO315","n":"Práctica técnica","p":5,"k":0,"d":1.0,"r":["DIEO211"]},
+{"c":"DIID316","n":"Narrativa","p":5,"k":8,"d":1.0,"r":["DICO122"]},
+{"c":"DIID317","n":"Programación avanzada","p":5,"k":8,"d":1.0,"r":["DICO124"]},
+{"c":"DITR314","n":"Administración y gestión de empresas","p":5,"k":8,"d":1.0,"r":["DITR215"]},
+{"c":"INGP5","n":"Inglés nivel B2-","p":5,"k":0,"d":1.0,"r":["INGP4"]},
+{"c":"DIEO321","n":"Taller IV integrado","p":6,"k":10,"d":1.0,"r":["DIEO221"]},
+{"c":"DIEO323","n":"Diseño universal","p":6,"k":8,"d":1.0,"r":["DIEO223"]},
+{"c":"DIEO324","n":"Fabricación digital","p":6,"k":8,"d":1.0,"r":["DIEO224"]},
+{"c":"DIID323","n":"Animación digital","p":6,"k":8,"d":1.0,"r":["DIID316"]},
+{"c":"DIID327","n":"Programación creativa","p":6,"k":8,"d":1.0,"r":["DIID317"]},
+{"c":"DISI329","n":"Semana i","p":6,"k":2,"d":0.5,"r":["DIEO221"]},
+{"c":"DITR322","n":"Data driven design","p":6,"k":8,"d":1.0,"r":["DITR212","INGP4"]},
+{"c":"DIEO411","n":"Taller de espacios y objetos V","p":7,"k":14,"d":1.0,"r":["DIEO311"]},
+{"c":"DIEO413","n":"Objetos industriales","p":7,"k":8,"d":1.0,"r":["DIEO312"]},
+{"c":"DIEO414","n":"Tecnología de iluminación","p":7,"k":8,"d":1.0,"r":["DIEO313"]},
+{"c":"DIID417","n":"Diseño de interacción física","p":7,"k":8,"d":1.0,"r":["DITR215"]},
+{"c":"DIID418","n":"Diseño de interfaces y productos digitales","p":7,"k":8,"d":1.0,"r":["DIID327"]},
+{"c":"DITR412","n":"Ética, normativa y transferencia","p":7,"k":8,"d":1.0,"r":["DITR212","DITR222"]},
+{"c":"DIEO421","n":"Taller de espacios y objetos VI","p":8,"k":14,"d":1.0,"r":["DIEO321"]},
+{"c":"DIEO423","n":"Objetos sustentables","p":8,"k":8,"d":1.0,"r":["DIEO323"]},
+{"c":"DIEO424","n":"Proyectos de iluminación","p":8,"k":8,"d":1.0,"r":["DIEO414"]},
+{"c":"DIID427","n":"Taller de interacción digital III","p":8,"k":14,"d":1.0,"r":[]},
+{"c":"DITR426","n":"Mercado y entorno","p":8,"k":8,"d":1.0,"r":["DIEO225"]},
+{"c":"DIEO515","n":"Práctica profesional","p":9,"k":0,"d":1.0,"r":["DIEO421"]},
+{"c":"DIID516","n":"Taller de interacción digital V","p":9,"k":14,"d":1.0,"r":["DIID427"]},
+{"c":"DIID517","n":"Diseño de videojuegos","p":9,"k":8,"d":1.0,"r":["DIID316"]},
+{"c":"DIID518","n":"Diseño de tecnología aplicada","p":9,"k":8,"d":1.0,"r":[]},
+{"c":"DITR513","n":"Estrategia de negocios","p":9,"k":8,"d":1.0,"r":["DICO111","DICO112","DICO113","DICO114","DICO115","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP12","DIDCP13","DIEO211","DIEO213","DIEO214","DIEO221","DIEO223","DIEO224","DIEO225","DIEO311","DIEO312","DIEO313","DIEO315","DIEO321","DIEO323","DIEO324","DIEO411","DIEO413","DIEO414","DIEO421","DIEO423","DIEO424","DIID316","DIID317","DIID323","DIID327","DIID417","DIID418","DIID427","DILD219","DILD229","DISI329","DITR212","DITR215","DITR222","DITR314","DITR322","DITR412","DITR426","INGP1","INGP2","INGP3","INGP4","INGP5"]},
+{"c":"DITR519","n":"Marketing","p":9,"k":8,"d":1.0,"r":["DITR314"]},
+{"c":"DIID521","n":"Taller de interacción digital VI","p":10,"k":14,"d":1.0,"r":["DIEO321"]},
+{"c":"DIID524","n":"Diseño de productos inteligentes","p":10,"k":8,"d":1.0,"r":["DIEO324"]},
+{"c":"DIID525","n":"Diseño de realidades extendidas","p":10,"k":8,"d":1.0,"r":["DIID317"]},
+{"c":"DITR522","n":"Seminario de investigación","p":10,"k":8,"d":1.0,"r":["DITR222","DITR322"]},
+{"c":"DITR523","n":"Design and entrepreneurship","p":10,"k":8,"d":1.0,"r":["DITR426","INGP5"]},
+{"c":"DIE611C","n":"Taller de título doble mención","p":11,"k":60,"d":1.0,"r":["CAPAC100","DICO111","DICO112","DICO113","DICO114","DICO115","DIDCP12","INGP1","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP13","INGP2","DIEO211","DIEO213","DIEO214","DILD219","DITR212","DITR215","INGP3","DIEO221","DIEO223","DIEO224","DIEO225","DILD229","DITR222","INGP4","DIEO311","DIEO312","DIEO313","DIEO315","DIID316","DIID317","DITR314","INGP5","DIEO321","DIEO323","DIEO324","DIID323","DIID327","DISI329","DITR322","DIEO411","DIEO413","DIEO414","DIID417","DIID418","DITR412","DIEO421","DIEO423","DIEO424","DIID427","DITR426","DITR522"],"co":1}
+]},
+{"id":"1401S25AD","min":30,"max":60,"ad":3,"tot":576,"cs":[
+{"c":"CAPAC100","n":"Ley acoso violencia y discriminación","p":1,"k":0,"d":1.0,"r":[]},
+{"c":"DICO111","n":"Fundamentos del diseño","p":1,"k":14,"d":1.0,"r":[]},
+{"c":"DICO112","n":"Observación y pensamiento sistémico","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO113","n":"Representación visual","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO114","n":"Tecnologías para prototipar","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DICO115","n":"Historia del diseño","p":1,"k":8,"d":1.0,"r":[]},
+{"c":"DIDCP12","n":"Comunicación oral","p":1,"k":4,"d":0.5,"r":[]},
+{"c":"INGP1","n":"Inglés nivel A2-","p":1,"k":0,"d":1.0,"r":[]},
+{"c":"DICO121","n":"Taller de ideación y creatividad","p":2,"k":14,"d":1.0,"r":["DICO111"]},
+{"c":"DICO122","n":"Fundamentos de investigación","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DICO123","n":"Representación digital","p":2,"k":8,"d":1.0,"r":["DICO113"]},
+{"c":"DICO124","n":"Pensamiento computacional y programación","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DICO125","n":"Diseño contemporáneo","p":2,"k":8,"d":1.0,"r":[]},
+{"c":"DIDCP11","n":"Comunicación escrita","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"DIDCP13","n":"Lectura crítica","p":2,"k":4,"d":0.5,"r":[]},
+{"c":"INGP2","n":"Inglés nivel A2+","p":2,"k":0,"d":1.0,"r":["INGP1"]},
+{"c":"DIEO211","n":"Taller de espacios y objetos I","p":3,"k":14,"d":1.0,"r":["DICO121"]},
+{"c":"DIEO213","n":"Procesos de producción","p":3,"k":8,"d":1.0,"r":["DICO114"]},
+{"c":"DIEO214","n":"Modelos espaciales","p":3,"k":8,"d":1.0,"r":["DICO123"]},
+{"c":"DILD219","n":"Créditos extradisciplinares de libre elección","p":3,"k":8,"d":1.0,"r":[]},
+{"c":"DITR212","n":"Métodos de investigación","p":3,"k":8,"d":1.0,"r":["DICO112"]},
+{"c":"DITR215","n":"Innovación desde el diseño","p":3,"k":8,"d":1.0,"r":["DICO115"]},
+{"c":"INGP3","n":"Inglés nivel B1-","p":3,"k":0,"d":1.0,"r":["INGP2"]},
+{"c":"DIEO221","n":"Taller de espacios y objetos II","p":4,"k":14,"d":1.0,"r":["DIEO211"]},
+{"c":"DIEO223","n":"Modelos estructurales","p":4,"k":8,"d":1.0,"r":["DICO114"]},
+{"c":"DIEO224","n":"Representación tecnológica","p":4,"k":8,"d":1.0,"r":["DIEO214"]},
+{"c":"DIEO225","n":"Gestión de la sostenibilidad en diseño","p":4,"k":8,"d":1.0,"r":["DICO125"]},
+{"c":"DILD229","n":"Créditos extradisciplinares de libre elección","p":4,"k":8,"d":1.0,"r":[]},
+{"c":"DITR222","n":"Investigación cualitativa","p":4,"k":8,"d":1.0,"r":["CAPAC100","DICO122"]},
+{"c":"INGP4","n":"Inglés nivel B1+","p":4,"k":0,"d":1.0,"r":["INGP3"]},
+{"c":"DIEO311","n":"Taller de espacios y objetos III","p":5,"k":14,"d":1.0,"r":["DIEO221"]},
+{"c":"DIEO312","n":"Acondicionamiento ambiental","p":5,"k":8,"d":1.0,"r":["DIEO213"]},
+{"c":"DIEO313","n":"Diseño paramétrico","p":5,"k":8,"d":1.0,"r":["DIEO214"]},
+{"c":"DIEO315","n":"Práctica técnica","p":5,"k":0,"d":1.0,"r":["DIEO211"]},
+{"c":"DIMG316","n":"Procesos de confección I","p":5,"k":8,"d":1.0,"r":["DICO114"]},
+{"c":"DIMG317","n":"Ilustración de moda","p":5,"k":8,"d":1.0,"r":["DICO113"]},
+{"c":"DITR314","n":"Administración y gestión de empresas","p":5,"k":8,"d":1.0,"r":["DITR215"]},
+{"c":"INGP5","n":"Inglés nivel B2-","p":5,"k":0,"d":1.0,"r":["INGP4"]},
+{"c":"DIEO321","n":"Taller IV integrado","p":6,"k":10,"d":1.0,"r":["DIEO221"]},
+{"c":"DIEO323","n":"Diseño universal","p":6,"k":8,"d":1.0,"r":["DIEO223"]},
+{"c":"DIEO324","n":"Fabricación digital","p":6,"k":8,"d":1.0,"r":["DIEO224"]},
+{"c":"DIMG327","n":"Herramientas digitales","p":6,"k":8,"d":1.0,"r":["DIMG317"]},
+{"c":"DIMG328","n":"Procesos de confección II","p":6,"k":8,"d":1.0,"r":["DICO123"]},
+{"c":"DISI329","n":"Semana i","p":6,"k":2,"d":0.5,"r":["DIEO221"]},
+{"c":"DITR322","n":"Data driven design","p":6,"k":8,"d":1.0,"r":["DITR212","INGP4"]},
+{"c":"DIEO411","n":"Taller de espacios y objetos V","p":7,"k":14,"d":1.0,"r":["DIEO311"]},
+{"c":"DIEO413","n":"Objetos industriales","p":7,"k":8,"d":1.0,"r":["DIEO312"]},
+{"c":"DIEO414","n":"Tecnología de iluminación","p":7,"k":8,"d":1.0,"r":["DIEO313"]},
+{"c":"DIMG417","n":"Procesos de confección III","p":7,"k":8,"d":1.0,"r":["DIMG316","DIMG328"]},
+{"c":"DIMG418","n":"Textiles inteligentes","p":7,"k":8,"d":1.0,"r":["DICO114","DICO124"]},
+{"c":"DITR412","n":"Ética, normativa y transferencia","p":7,"k":8,"d":1.0,"r":["DITR212","DITR222"]},
+{"c":"DIEO421","n":"Taller de espacios y objetos VI","p":8,"k":14,"d":1.0,"r":["DIEO321"]},
+{"c":"DIEO423","n":"Objetos sustentables","p":8,"k":8,"d":1.0,"r":["DIEO323"]},
+{"c":"DIEO424","n":"Proyectos de iluminación","p":8,"k":8,"d":1.0,"r":["DIEO414"]},
+{"c":"DIMG427","n":"Taller de moda y gestión III","p":8,"k":14,"d":1.0,"r":[]},
+{"c":"DITR426","n":"Mercado y entorno","p":8,"k":8,"d":1.0,"r":["DIEO225"]},
+{"c":"DIEO515","n":"Práctica profesional","p":9,"k":0,"d":1.0,"r":["DIEO421"]},
+{"c":"DIMG516","n":"Taller de moda y gestión V","p":9,"k":14,"d":1.0,"r":["DIMG427"]},
+{"c":"DIMG517","n":"Historia y teoría de la moda","p":9,"k":8,"d":1.0,"r":["DICO115","DICO125"]},
+{"c":"DIMG518","n":"Producción y comunicación de moda","p":9,"k":8,"d":1.0,"r":["DIMG327","DITR314"]},
+{"c":"DITR513","n":"Estrategia de negocios","p":9,"k":8,"d":1.0,"r":["DICO111","DICO112","DICO113","DICO114","DICO115","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP12","DIDCP13","DIEO211","DIEO213","DIEO214","DIEO221","DIEO223","DIEO224","DIEO225","DIEO311","DIEO312","DIEO313","DIEO315","DIEO321","DIEO323","DIEO324","DIEO411","DIEO413","DIEO414","DIEO421","DIEO423","DIEO424","DILD219","DILD229","DIMG316","DIMG317","DIMG327","DIMG328","DIMG417","DIMG418","DIMG427","DISI329","DITR212","DITR215","DITR222","DITR314","DITR322","DITR412","DITR426","INGP1","INGP2","INGP3","INGP4","INGP5"]},
+{"c":"DITR519","n":"Marketing","p":9,"k":8,"d":1.0,"r":["DITR314"]},
+{"c":"DIMG521","n":"Taller de moda y gestión VI","p":10,"k":14,"d":1.0,"r":["DIEO321"]},
+{"c":"DIMG524","n":"Visual merchandising y comercialización","p":10,"k":8,"d":1.0,"r":["DIMG518"]},
+{"c":"DIMG525","n":"Portafolio","p":10,"k":8,"d":1.0,"r":["DIMG418"]},
+{"c":"DITR522","n":"Seminario de investigación","p":10,"k":8,"d":1.0,"r":["DITR222","DITR322"]},
+{"c":"DITR523","n":"Design and entrepreneurship","p":10,"k":8,"d":1.0,"r":["DITR426","INGP5"]},
+{"c":"DIE611D","n":"Taller de título doble mención","p":11,"k":60,"d":1.0,"r":["CAPAC100","DICO111","DICO112","DICO113","DICO114","DICO115","DIDCP12","INGP1","DICO121","DICO122","DICO123","DICO124","DICO125","DIDCP11","DIDCP13","INGP2","DIEO211","DIEO213","DIEO214","DILD219","DITR212","DITR215","INGP3","DIEO221","DIEO223","DIEO224","DIEO225","DILD229","DITR222","INGP4","DIEO311","DIEO312","DIEO313","DIEO315","DIMG316","DIMG317","DITR314","INGP5","DIEO321","DIEO323","DIEO324","DIMG327","DIMG328","DISI329","DITR322","DIEO411","DIEO413","DIEO414","DIMG417","DIMG418","DITR412","DIEO421","DIEO423","DIEO424","DIMG427","DITR426","DITR522"],"co":1}
+]}
+];
+/* Periodos impares se dictan el 1° semestre y los pares el 2°.
+   Excepciones: códigos que se dictan AMBOS semestres. Se comparan por el inicio del código:
+   'DILD' cubre todos los de libre elección; también puedes poner uno completo, como 'DIEO323'. */
+const AMBOS=['DIAH419', // Investigación cuantitativa y cualitativa
+  'DIAH428','DITR422','DITR522', // Seminario de investigación
+  'DIAT506A','DIAT504A','DIEO501', // Taller de título (el de doble mención, DIE611, solo el 1° semestre)
+  'DIAP514','DIAP505A','DIEO515', // Práctica profesional (DIAP514 incluye DIAP514A)
+  'DIAM512B', // Propiedad intelectual e industrial
+  'DIS517B', // Ética profesional
+  'DIAN513B', // Administración de negocios y financiamiento
+  'DILD','ING','CAPAC']; // extradisciplina: libre elección, inglés y CAPAC100
+// Dictación adicional solo en ciertos semestres: agrega aquí el código y los semestres confirmados
+const EXTRA={DIAI424:['2027_1']}; // Evaluación y gestión de proyectos
+// Códigos que se pueden cursar por partes (2, 4, 6 u 8 créditos) y, divididos, adelantarse sin límite de semestres
+const DIVIDE=['DILD556'];
+// Artículo 6: la única pendiente permitida es semestral, de hasta 10 créditos y no es una de estas
+const chica=(c,q=c.k)=>q<=10&&c.d<=1&&!/^Taller (gráfico |de espacios (y objetos )?)?V$|^Taller( IV)? integrado|^Seminario de investigación/.test(c.n);
+/*ENGINE*/
+// Término: año*2 + (0 primer semestre, 1 segundo)
+const tCode=t=>`${t>>1}_${t%2+1}`, offered=(c,t)=>AMBOS.some(x=>c.c.startsWith(x))||EXTRA[c.c]?.includes(tCode(t))||(c.p+1)%2===t%2;
+// Partes en que se cursa lo pendiente de una asignatura divisible. Si DILD556 va en el semestre 8, que sumaría 64
+// créditos: por defecto se divide en 8 y 8, en los semestres 7 y 8, para respetar el máximo de 60
+function parts(c,o){
+  const T=c.k-(o.ext?.[c.c]||0),a=[];let rest=T;if(!DIVIDE.includes(c.c))return [T];
+  for(const v of o.split?.[c.c]||(c.p<=8?[8,8]:[T])){if(rest<=0)break;a.push(Math.min(v,rest));rest-=v}
+  while(rest>0){a.push(Math.min(8,rest));rest-=8}
+  return a;
+}
+// Pendientes: q = créditos por cursar, b = código original; la parte n de una dividida se llama CODIGO#n
+const seguido=(c,x)=>+(c.d<1&&x.d<1&&c.p===x.p);
+const items=(P,done,o)=>P.cs.filter(c=>!done.includes(c.c)).flatMap(c=>parts(c,o).map((q,i,a)=>({...c,p:!i&&a.length>1&&c.p<=8&&!o.split?.[c.c]?c.p-1:c.p,c:i?c.c+'#'+i:c.c,b:c.c,q,part:a.length>1?`parte ${i+1} de ${a.length}`:''})));
+function project(P,done,o){
+  const D=new Set(done),I=items(P,done,o),TT=P.cs.find(c=>/^Taller de título/.test(c.n)),pc=c=>c.q/Math.max(1,c.d),span=c=>Math.max(1,Math.ceil(c.d));
+  const kids={},h={};P.cs.forEach(c=>c.r.forEach(x=>(kids[x]??=[]).push(c)));
+  const ht=c=>h[c.c]??=span(c)+Math.max(0,...(kids[c.c]||[]).map(ht)); // cadena más larga que depende de c
+  P.cs.forEach(ht);
+  // Nivel actual: el que sigue al último semestre con al menos la mitad de sus asignaturas aprobadas
+  let front=1;for(const p of new Set(P.cs.map(c=>c.p))){const g=P.cs.filter(c=>c.p===p);if(g.filter(c=>D.has(c.c)).length*2>=g.length)front=Math.max(front,p+1)}
+  const nivel=front;
+  if((front+1)%2!==o.start%2)front++; // se parte del periodo que se dicta en el próximo semestre
+  const run=(ord,flex)=>{
+    const fin={},left={},at={},load={},why={};D.forEach(c=>fin[c]=o.start);I.forEach(c=>left[c.b]=(left[c.b]||0)+1);
+    let pend=I,t=o.start;
+    for(;pend.length&&t<o.start+60;t++){
+      const low=Math.min(...pend.map(c=>c.p)),w=c=>o.wish[c.c]>=o.start?o.wish[c.c]:0;
+      // Artículo 6: con una sola pendiente chica se inscriben Taller de Título y su 9° semestre, aunque sea de los primeros años
+      const apto=()=>{const m=TT.r.filter(x=>left[x]||!(fin[x]<=t));return !m.length||m.length===1&&chica(P.by[m[0]],DIVIDE.includes(m[0])?I.filter(c=>c.b===m[0]&&!(at[c.c]+span(c)<=t)).reduce((s,c)=>s+c.q,0):undefined)};
+      const block=c=>{
+        const m=c.r.filter(x=>left[x]||!(fin[x]<=t+seguido(c,P.by[x])));
+        if(m.length&&!(c.co&&apto()&&m.every(x=>TT.r.includes(x))))return 'falta '+(m.length>2?`aprobar ${m.length} prerrequisitos`:m.map(x=>P.by[x].n).join(' y '));
+        if(!offered(c,t))return `se dicta solo el ${c.p%2?1:2}° semestre`;
+        if(c.p>low+P.ad&&!c.part&&!(c.co&&apto()))return `supera los ${P.ad} semestres de adelanto`+(DIVIDE.includes(c.b)?'. Divídela para adelantarla':'');
+      };
+      for(const vuelta of [0,1]){const q=pend.filter(c=>at[c.c]==null&&!block(c)&&(w(c)?t>=w(c):c.p<=front+t-o.start||flex&&!c.co&&AMBOS.some(x=>c.c.startsWith(x)))).sort((a,b)=>(w(b)>0)-(w(a)>0)||ord(a,b));
+      for(const c of q){
+        const ts=[...Array(span(c)).keys()].map(i=>t+i);
+        if(ts.some(x=>(load[x]||0)+pc(c)>P.max))continue;
+        ts.forEach(x=>load[x]=(load[x]||0)+pc(c));at[c.c]=t;left[c.b]--;fin[c.b]=Math.max(fin[c.b]||0,t+span(c));
+      }}
+      pend.forEach(c=>{if(w(c)===t&&at[c.c]==null)why[c.c]=block(c)||`se superan los ${P.max} créditos`});
+      pend=pend.filter(c=>at[c.c]==null);
+    }
+    return {at,load,why,cs:I,bad:Object.keys(why).length,end:Math.max(o.start-1,...I.filter(c=>at[c.c]!=null).map(c=>at[c.c]+span(c)-1))};
+  };
+  // Se prefiere el orden de la malla; las alternativas solo se usan si acortan la carrera
+  const A=(x,y)=>x.p-y.p||h[y.c]-h[x.c]||y.k-x.k,B=(x,y)=>h[y.c]-h[x.c]||x.p-y.p||y.k-x.k;
+  const am=c=>+AMBOS.some(x=>c.c.startsWith(x)),C=(x,y)=>am(x)-am(y)||A(x,y); // lo que se dicta siempre puede esperar
+  const best=[run(A),run(C),run(B),run(A,true),run(C,true),run(B,true)].reduce((a,b)=>b.bad<a.bad||b.bad===a.bad&&(b.end<a.end||b.end===a.end&&TT&&b.at[TT.c]<a.at[TT.c])?b:a); // a igual término, antes el Taller de Título
+  // Prioridad al mostrar: primero lo más atrasado de la malla, luego más créditos, luego talleres y seminarios
+  const tipo=c=>/^Taller/.test(c.n)?0:/^Seminario/.test(c.n)?1:2,sem=c=>P.by[c.b].p;
+  best.cs=[...best.cs].sort((a,b)=>sem(a)-sem(b)||b.q-a.q||tipo(a)-tipo(b)||a.n.localeCompare(b.n,'es'));
+  return {...best,nivel};
+}
+/*END*/
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,m=>`&#${m.charCodeAt()};`);
+PLANS.forEach(P=>P.by=Object.fromEntries(P.cs.map(c=>[c.c,c])));
+const M={A:'Espacios y Objetos',AB:'Espacios y Objetos + Gráfico',AC:'Espacios y Objetos + Interacción Digital',AD:'Espacios y Objetos + Moda y Gestión'};
+const label=P=>{const s=P.id.slice(5);return P.id+(s.startsWith('25')?' · '+M[s.slice(2)]:'')};
+const now=new Date(),mo=now.getMonth(),dy=now.getFullYear()*2+(mo<3?0:mo<7?1:2); // ene-mar, abr-jul, ago-dic
+const db={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+let P=PLANS[0],S=null,hist=[],R,tm;
+const key=()=>`malla-deo:${S.num}:${P.id}`;
+const say=m=>{$('msg').textContent=m;$('msg').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('msg').hidden=true,3500)};
+const entry=()=>{const m=/^(20\d\d)/.exec(S.num),y=m&&+m[1]<=now.getFullYear()+1?+m[1]:0,p=2000+ +P.id.slice(5,7);return {y:y||p,p,bad:y&&y!==p}};
+const dur=c=>Math.max(1,c.d),got=c=>S.done.includes(c.c)?c.k:S.ext[c.c]||0;
+const cr=n=>n===1?'1 crédito':n+' créditos';
+$('pl').innerHTML='<option value="">Elige tu plan</option>'+PLANS.map(p=>`<option value="${p.id}">${label(p)}</option>`).join('');
+// Tipo de asignatura, según la malla oficial: g espacios y objetos, c0 comunes, x extradisciplina, m segunda mención
+const area=c=>/^(DILD|ING|DISI|CAPAC|DIDCP)/.test(c.c)?'x':/^DIGR/.test(c.c)?'mB':/^DIID/.test(c.c)?'mC':/^DIMG/.test(c.c)?'mD':/^(Pre práctica|Práctica|Taller de título|Taller integrado)/.test(c.n)||/^(DIEO|DIA[CDGLTU]|DIAI[23]22|DIAM[234][12]1)/.test(c.c)&&!/^(Curso minor|Gestión de la sost)/.test(c.n)?'g':'c0';
+const AREAS=[['g','Espacios y objetos'],['c0','Comunes'],['x','Extradisciplina'],['mB','Diseño gráfico'],['mC','Interacción digital'],['mD','Moda y gestión']];
+// Barra con los créditos del semestre por tipo, sobre el máximo de 60
+const mix=t=>`<div class="mix">${AREAS.map(([a])=>[a,R.cs.filter(c=>area(c)===a&&R.at[c.c]<=t&&t<R.at[c.c]+dur(c)).reduce((s,c)=>s+c.q/dur(c),0)]).filter(x=>x[1]).map(([a,q])=>`<i class="a${a}" style="width:${q/P.max*100}%"></i>`).join('')}</div>`;
+function mini(){
+  const p=PLANS.find(x=>x.id===$('pl').value)||PLANS.find(x=>x.id==='1401S25A'),n=semMax(p);
+  $('mini').innerHTML=[...Array(n)].map((_,i)=>'<div>'+p.cs.filter(c=>c.p<=i+1&&i+1<c.p+dur(c)).map(c=>`<i class="a${area(c)}" style="height:${12+Math.min(c.k,30)*1.5}px"></i>`).join('')+'</div>').join('');
+  $('cap').textContent=`Plan ${p.id}: ${p.cs.length} asignaturas y ${p.tot} créditos en ${n} semestres.`;
+}
+const anual=c=>c.d>1,semMax=P=>Math.max(...P.cs.map(c=>c.p+Math.ceil(dur(c))-1));
+const semCr=i=>P.cs.reduce((s,c)=>s+(c.p<=i&&i<c.p+dur(c)?c.k/dur(c):0),0); // las anuales reparten sus créditos en dos semestres
+function grid(){
+  const n=semMax(P),cell=c=>`<button class="c${anual(c)?' an':''}" id="c-${c.c}" data-c="${c.c}"><b>${esc(c.n)}</b><span><em></em> · ${c.k} cr.${anual(c)?' · anual':''}</span></button>`;
+  const head=i=>`<h3>Semestre ${i} <small>${semCr(i)} cr.</small></h3>${P.cs.some(c=>c.p===i)?`<button class="all" data-p="${i}"></button>`:'<span class="all"></span>'}`,body=i=>P.cs.filter(c=>c.p===i&&!anual(c)).map(cell).join('');
+  let h='';
+  for(let i=1;i<=n;i++){const a=P.cs.filter(c=>c.p===i&&anual(c));
+    if(a.length){h+=`<div class="duo"><div class="two"><div class="col">${head(i)}</div><div class="col">${head(i+1)}</div></div>${a.map(cell).join('')}<div class="two rest"><div class="col">${body(i)}</div><div class="col">${body(i+1)}</div></div></div>`;i++}
+    else h+=`<div class="col">${head(i)}${body(i)}</div>`}
+  $('grid').innerHTML=h;
+  $('leg').innerHTML=AREAS.filter(([a])=>P.cs.some(c=>area(c)===a)).map(([a,n])=>`<span class="a${a}"><i></i>${n}</span>`).join('')+'<span class="ap"><i></i>Aprobada</span>';
+  $('sc').scrollLeft=0;
+  $('rules').textContent=`El plan de estudios permite mínimo ${P.min} y máximo ${P.max} créditos por semestre.`;
+}
+function reqText(c){return /^Taller de título/.test(c.n)?'Requiere todo aprobado hasta 4° año':!c.r.length?'Sin prerrequisitos':c.r.length>6?`Requiere ${c.r.length} asignaturas anteriores`:'Requiere '+c.r.map(x=>P.by[x].n).join(', ')}
+const when=c=>[...new Set(R.cs.filter(x=>x.b===c.c).flatMap(x=>Array.from({length:Math.ceil(dur(x))},(_,i)=>R.at[x.c]+i)))].sort().map(tCode).join(' y ');
+function draw(){
+  $('cons').hidden=true;
+  const D=new Set(S.done);R=project(P,S.done,S);
+  for(const c of P.cs){const e=$('c-'+c.c),ok=D.has(c.c);e.setAttribute('aria-pressed',ok);e.className='c'+(anual(c)?' an':'')+(ok?'':' a'+area(c));e.querySelector('em').textContent=ok?'✓':when(c)}
+  document.querySelectorAll('button.all').forEach(b=>b.textContent=P.cs.filter(c=>c.p==b.dataset.p).every(c=>D.has(c.c))?'Desmarcar todo':'Marcar todo');
+  const ap=P.cs.filter(c=>D.has(c.c)),k=P.cs.reduce((s,c)=>s+got(c),0),E=entry(),left=P.cs.length-ap.length;
+  $('ent').textContent=`Ingresaste a la carrera el ${E.y}.`+(E.bad?` Tu plan es de ${E.p}: revisa que sea el correcto.`:'');
+  $('nums').innerHTML=[[left?tCode(R.end):'Listo',left?'semestre de término':'plan completo'],[left,'asignaturas pendientes'],[R.end-S.start+1,'semestres por delante']].map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+  $('apr').innerHTML=`<b>${k} de ${P.tot}</b> créditos aprobados`;
+  $('tc').innerHTML=terms().map(t=>{const L=R.load[t]||0;return `<tr><td><b>${tCode(t)}</b><td><div class="cc"><b>${L}</b>${mix(t)}</div><td>${L<P.min?`<span class="low">Bajo el mínimo de ${P.min}</span>`:'Dentro del rango'}`}).join('')||'<tr><td colspan="3">Sin semestres pendientes.';
+  const X=P.cs.filter(c=>c.c.startsWith('DILD'));
+  const fx=document.activeElement?.id;
+  $('tx').innerHTML=X.map(c=>`<tr><td>${c.c}<td><input type="number" id="x-${c.c}" data-x="${c.c}" min="0" max="${c.k}" value="${got(c)}" aria-label="Créditos aprobados ${c.c}"><td>${c.k}<td>${got(c)>=c.k?'<b>Listo</b>':`Faltan ${c.k-got(c)}`}`).join('');
+  if(fx?.startsWith('x-'))$(fx)?.focus({preventScroll:true});
+  const miss=new Set(),bad=ap.filter(c=>{const m=c.r.filter(x=>!D.has(x));if(c.co&&m.length===1&&chica(P.by[m[0]],P.by[m[0]].k-got(P.by[m[0]])))return false;m.forEach(x=>miss.add(x));return m.length});
+  $('inc').innerHTML=bad.length?`<div class="alert"><span>${bad.length===1?`Marcaste ${esc(bad[0].n)}`:`Marcaste ${bad.length} asignaturas`} sin ${miss.size===1?`su prerrequisito ${esc(P.by[[...miss][0]].n)}`:`${miss.size} de sus prerrequisitos`}.</span><button class="btn" id="fix">Marcar también ${miss.size===1?'el prerrequisito':'los prerrequisitos'}</button></div>`:'';
+  $('undo').disabled=!hist.length;$('clr').disabled=!ap.length;
+  $('st').innerHTML=[...Array(9)].map((_,i)=>{const t=Math.min(dy-1,S.start)+i;return `<option value="${t}"${t===S.start?' selected':''}>${tCode(t)}</option>`}).join('');
+  $('auto').hidden=!Object.keys(S.wish).length;
+  const foc=document.activeElement?.id;
+  let h='';
+  const card=c=>{const w=S.wish[c.c]>=S.start?S.wish[c.c]:0,t=R.at[c.c],tt=/^Taller de título/.test(c.n),T=c.k-(S.ext[c.b]||0),V=DIVIDE.includes(c.b)?[...new Set([2,4,6,8,c.q,T])].filter(v=>v<=T).sort((a,b)=>a-b):[];
+    return `<b>${esc(c.n)}</b><small>${c.b}, ${anual(c)?`anual: ${cr(c.q)}, ${c.q/c.d} en ${tCode(t)} y ${c.q/c.d} en ${tCode(t+1)}`:cr(c.q)}${c.d<1?', medio semestre':''}${c.part?', '+c.part:''}. ${esc(reqText(c))}</small>${P.by[c.b].p<R.nivel?`<span class="low">Pendiente del semestre ${P.by[c.b].p}</span>`:''}${tt?'<small>Para rendir el Examen de Título debes tener aprobadas la Práctica Profesional y las demás asignaturas del 9° semestre.</small>':''}${R.why[c.c]?`<span class="low">No cabe en ${tCode(w)}: ${esc(R.why[c.c])}.</span>`:''}<span class="ctl">${[['l',-1,'‹','anterior'],['g',1,'›','siguiente']].map(([i,s,ch,w])=>`<button class="ar" id="${i}-${c.c}" data-m="${c.c}" data-s="${s}" aria-label="Mover ${esc(c.n)}${c.part?', '+c.part:''} a un semestre ${w}">${ch}</button>`).join('')}${V.length>1?`<select id="d-${c.c}" data-d="${c.c}" aria-label="Créditos que cursas en ${tCode(t)}">${V.map(v=>`<option value="${v}"${v===c.q?' selected':''}>${v===T?`Todo (${v})`:`${v} cr.`}</option>`).join('')}</select>`:''}</span>`};
+  const li=c=>`<li class="k a${area(c)}" data-k="${c.c}"><i class="grip" aria-hidden="true"></i>${card(c)}</li>`,AN=R.cs.filter(anual);
+  // Los semestres unidos por una asignatura anual van en un mismo bloque, con la anual dibujada a lo ancho de los dos
+  if(left)for(let t=S.start;t<=R.end+2;){
+    let z=t;while(AN.some(c=>R.at[c.c]<=z&&z<R.at[c.c]+c.d-1))z++;
+    const an=AN.filter(c=>R.at[c.c]>=t&&R.at[c.c]<=z),n=z-t+1,last=an.length+3,lim=Math.min(...an.map(c=>c.p));
+    h+=`<div class="seg" style="--n:${n};grid-template-rows:repeat(${last-1},auto) 1fr">`;
+    for(let x=t;x<=z;x++){const L=R.load[x]||0,ex=x>R.end,cs=R.cs.filter(c=>R.at[c.c]===x&&!anual(c)),pre=cs.filter(c=>P.by[c.b].p<lim&&an.length),co=an.filter(c=>R.at[c.c]===x-1);
+      h+=`<article class="t${ex?' ex':''}" data-t="${x}" style="--c:${x-t+1};--r:${last}"><div><div class="th"><div><h3>${tCode(x)}</h3><p>${ex?'Sin asignaturas':`${L} de ${cr(P.max)}`}</p></div>${ex?'':mix(x)}</div>${!ex&&L<P.min?`<p class="low">Bajo el mínimo de ${P.min}. Consulta a tu coordinadora.</p>`:''}${co.length?`<p class="co">Continúa: ${co.map(c=>esc(c.n)).join(' y ')}.</p>`:''}</div><ul>${pre.map(li).join('')}</ul><ul class="fin">${cs.filter(c=>!pre.includes(c)).map(li).join('')}</ul></article>`}
+    h+=an.map((c,i)=>`<div class="k an2 a${area(c)}" data-k="${c.c}" style="--c:${R.at[c.c]-t+1};--r:${i+3}"><i class="grip" aria-hidden="true"></i>${card(c)}</div>`).join('')+'</div>';t=z+1;
+  }
+  $('out').innerHTML=h||'<p>No te quedan asignaturas pendientes.</p>';fit();
+  if(/^[lgd]-/.test(foc||''))$(foc)?.focus({preventScroll:true});
+}
+const terms=()=>[...Array(Math.max(0,R.end-S.start+1))].map((_,i)=>S.start+i);
+// Ajusta la malla para que banner y malla completa quepan en una pantalla
+function fit(){
+  const g=$('grid');if($('app').hidden)return;g.style.height='';
+  if(innerWidth<=860){g.style.fontSize='13px';return}
+  const H=innerHeight-(g.getBoundingClientRect().top+scrollY)-16;
+  for(let f=14.5;f>=10.5;f-=.5){g.style.fontSize=f+'px';if(g.scrollHeight<=H&&g.scrollWidth<=g.clientWidth+1)break}
+}
+addEventListener('resize',fit);document.fonts?.ready.then(fit);
+let ver=false; // proyección abierta desde un enlace: no se guarda en este navegador hasta que se edite
+function save(){if(!ver){db.set(key(),S);db.set('malla-deo:ultimo',{num:S.num,plan:P.id})}draw()}
+function act(f){if(ver){ver=false;history.replaceState(null,'',location.pathname+location.search)}hist.push(JSON.stringify({done:S.done,wish:S.wish,ext:S.ext,split:S.split}));f();save()}
+function show(on){document.body.classList.toggle('on',on);$('app').hidden=$('sum').hidden=$('ent').hidden=$('wipe').hidden=!on;$('pre').hidden=$('go').hidden=on}
+function open(num,plan,given){
+  const old=S;P=PLANS.find(p=>p.id===plan);
+  const base={num,done:[],wish:{},ext:{},split:{},start:dy},sv=given||db.get(`malla-deo:${num}:${plan}`);
+  S={...base,...sv};hist=[];
+  if(!sv&&old&&old.num===num){S={...S,start:old.start,done:old.done.filter(c=>P.by[c])};if(S.done.length)say(`Se mantuvieron ${S.done.length} asignaturas con el mismo código.`)}
+  S.done=S.done.filter(c=>P.by[c]);if(S.start<dy-1&&!ver)S.start=dy;
+  $('num').value=num;$('pl').value=plan;grid();show(true);save();
+}
+function submit(){
+  if(ver){ver=false;history.replaceState(null,'',location.pathname+location.search)}
+  const n=$('num').value.trim().replace(/[^\dkK]/g,''),p=$('pl').value;
+  const e=!n?'Escribe tu número de alumno.':!p?'Elige tu plan de estudios.':'';
+  $('err').textContent=e;$('err').hidden=!e;
+  if(e){if(!S)$(n?'pl':'num').focus();return}
+  if(S&&S.num===n&&P.id===p)return;open(n,p);
+}
+$('f').addEventListener('submit',e=>{e.preventDefault();submit()});
+$('num').addEventListener('change',()=>S&&submit());
+$('pl').addEventListener('change',()=>S?submit():mini());
+$('grid').addEventListener('click',e=>{
+  const c=e.target.closest('.c')?.dataset.c,p=e.target.closest('.all')?.dataset.p;
+  if(c)act(()=>S.done=S.done.includes(c)?S.done.filter(x=>x!==c):[...S.done,c]);
+  if(p){const g=P.cs.filter(x=>x.p==p).map(x=>x.c),all=g.every(x=>S.done.includes(x));act(()=>S.done=all?S.done.filter(x=>!g.includes(x)):[...new Set([...S.done,...g])])}
+});
+const relIdle='Toca una asignatura para marcarla como aprobada; si la cursas ahora y esperas aprobarla, márcala también.';$('rel').textContent=relIdle;$('rel').className='ins';
+function rel(e){
+  const b=e.target.closest?.('.c');document.querySelectorAll('.req,.dep').forEach(x=>x.classList.remove('req','dep'));
+  $('rel').classList.toggle('ins',!b);if(!b){$('rel').textContent=relIdle;return}const c=P.by[b.dataset.c],d=P.cs.filter(x=>x.r.includes(c.c)),near=d.filter(x=>x.r.length<=6);
+  c.r.forEach(x=>$('c-'+x).classList.add('req'));near.forEach(x=>$('c-'+x.c).classList.add('dep'));
+  $('rel').textContent=`${c.c} ${c.n}. ${reqText(c)}. ${near.length?'Abre '+near.map(x=>x.n).join(', ')+'.':''}`;
+}
+$('grid').addEventListener('pointerover',rel);$('grid').addEventListener('focusin',rel);$('grid').addEventListener('pointerleave',rel);
+$('inc').addEventListener('click',e=>{if(e.target.id==='fix')act(()=>{const s=new Set(S.done),go=c=>P.by[c].r.forEach(x=>{if(!s.has(x)){s.add(x);go(x)}});[...s].forEach(go);S.done=[...s]})});
+$('undo').onclick=()=>{if(hist.length){Object.assign(S,JSON.parse(hist.pop()));save()}};
+$('clr').onclick=()=>{act(()=>{S.done=[];S.wish={};S.ext={};S.split={}});say('Marcas borradas. Puedes deshacer.')};
+$('st').onchange=e=>{S.start=+e.target.value;save()};
+$('auto').onclick=()=>{act(()=>S.wish={});say('Se quitaron tus movimientos. Puedes deshacer.')};
+$('tx').addEventListener('change',e=>{const c=P.by[e.target.dataset.x];if(c)act(()=>{const v=Math.max(0,Math.min(c.k,Math.round(+e.target.value)||0));S.done=S.done.filter(x=>x!==c.c);S.ext={...S.ext};delete S.ext[c.c];if(v>=c.k)S.done.push(c.c);else if(v)S.ext[c.c]=v})});
+// Mueve una asignatura solo si cabe en ese semestre; si no, explica por qué
+const tryAt=(c,t)=>{const r=project(P,S.done,{...S,wish:{...S.wish,[c]:t}});return r.at[c]===t?'':r.why[c]||'no cabe en ese semestre'};
+function move(c,t){
+  const x=R.cs.find(x=>x.c===c),no=t&&tryAt(c,t),end=R.end;if(!x)return;
+  if(no){draw();say(`${x.n} no se puede mover a ${tCode(t)}: ${no}.`);return}
+  act(()=>{const w={...S.wish};if(t)w[c]=t;else delete w[c];S.wish=w});
+  say(t?`${x.n} quedó en ${tCode(t)}.${R.end!==end?` Tu semestre de término ahora es ${tCode(R.end)}.`:''}`:`${x.n} volvió a su semestre automático.`);
+}
+// Cambia los créditos de una parte; lo que falta o sobra se ajusta en las demás
+function divide(id,v){
+  const x=R.cs.find(c=>c.c===id),b=x.b,i=+(id.split('#')[1]||0),a=parts(P.by[b],S),T=a.reduce((s,n)=>s+n,0);let rest=T-v;const out=[];
+  a.forEach((q,j)=>{if(j===i)out.push([j,v]);else if(rest>0){const n=Math.min(q,rest);out.push([j,n]);rest-=n}});
+  for(let j=a.length;rest>0;j++){const n=Math.min(8,rest);out.push([j,n]);rest-=n}
+  act(()=>{const w={...S.wish};a.forEach((_,j)=>delete w[j?b+'#'+j:b]);out.forEach(([j],n)=>{const o=S.wish[j?b+'#'+j:b];if(o)w[n?b+'#'+n:b]=o});S.wish=w;S.split={...S.split,[b]:out.map(o=>o[1])}});
+  say(out.length>1?`${b} quedó en ${out.length} partes: ${out.map(o=>o[1]).join(', ')} créditos. Muévelas al semestre que quieras.`:`${b} quedó en una sola parte.`);
+}
+$('out').addEventListener('change',e=>{const {d}=e.target.dataset;if(d)divide(d,+e.target.value)});
+// Flechas: va al semestre más cercano, hacia ese lado, donde la asignatura cabe
+$('out').addEventListener('click',e=>{const b=e.target.closest('.ar');if(!b)return;const c=b.dataset.m,s=+b.dataset.s,x=R.cs.find(x=>x.c===c);let why='';
+  for(let t=R.at[c]+s;t>=S.start&&t<=R.end+2;t+=s){const no=tryAt(c,t);if(!no){move(c,t);return}if(!why&&offered(x,t))why=`: ${no}`}
+  say(`${x.n} no se puede ${s<0?'adelantar':'atrasar'} más${why}.`)});
+// Arrastrar: con el mouse desde cualquier parte de la tarjeta, con el dedo desde el asa
+let dr=null;
+const over=()=>{const a=document.elementsFromPoint(dr.x,dr.y).find(e=>e.matches('.t'));if(a===dr.col)return;dr.col?.classList.remove('in');dr.col=a;a?.classList.add('in');
+  const t=a&&+a.dataset.t;dr.g.lastChild.textContent=!a||t===dr.from?'Suéltala en otro semestre':dr.no[t]?`${tCode(t)}: ${dr.no[t]}`:`Soltar en ${tCode(t)}`};
+const roll=()=>{if(!dr?.g)return;const z=90,v=dr.y<z?dr.y-z:dr.y>innerHeight-z?dr.y-innerHeight+z:0;if(v){scrollBy(0,v/5);over()}dr.raf=requestAnimationFrame(roll)};
+const stop=()=>{if(!dr)return;cancelAnimationFrame(dr.raf);dr.g?.remove();dr.li.classList.remove('drag');$('out').classList.remove('dragging');document.querySelectorAll('.t').forEach(a=>a.classList.remove('no','in'));dr=null};
+$('out').addEventListener('pointerdown',e=>{
+  const li=e.target.closest('.k');if(!li||e.button||e.target.closest('select,button')||e.pointerType!=='mouse'&&!e.target.closest('.grip'))return;
+  stop();dr={li,c:li.dataset.k,from:R.at[li.dataset.k],x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId,no:{}};if(e.pointerType==='mouse')e.preventDefault();
+});
+addEventListener('pointermove',e=>{
+  if(!dr||e.pointerId!==dr.id)return;dr.x=e.clientX;dr.y=e.clientY;
+  if(!dr.g){if(Math.hypot(dr.x-dr.x0,dr.y-dr.y0)<6)return;
+    const g=dr.g=document.createElement('div');g.className='ghost';g.append(Object.assign(document.createElement('b'),{textContent:R.cs.find(c=>c.c===dr.c).n}),document.createElement('span'));document.body.append(g);
+    dr.li.classList.add('drag');$('out').classList.add('dragging');
+    document.querySelectorAll('.t').forEach(a=>{const t=+a.dataset.t;if(t!==dr.from&&(dr.no[t]=tryAt(dr.c,t)))a.classList.add('no')});dr.col=null;dr.g.lastChild.textContent='Suéltala en otro semestre';roll()}
+  dr.g.style.transform=`translate(${Math.min(dr.x+12,innerWidth-250)}px,${dr.y+12}px) rotate(-3deg)`;over();
+});
+addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.id)return;const {g,col,c,from}=dr;stop();if(g&&col&&+col.dataset.t!==from)move(c,+col.dataset.t)});
+addEventListener('pointercancel',stop);addEventListener('keydown',e=>e.key==='Escape'&&stop());
+$('wipe').onclick=()=>{PLANS.forEach(p=>db.del(`malla-deo:${S.num}:${p.id}`));db.del('malla-deo:ultimo');S=null;hist=[];$('num').value='';$('pl').value='';show(false);mini();scrollTo(0,0);say('Datos borrados de este navegador.')};
+$('copy').onclick=async()=>{
+  let s=`Proyección de malla, Espacios y Objetos\nAlumno ${S.num}, plan ${label(P)}\nIngreso ${entry().y}, término proyectado ${tCode(R.end)}\nAprobadas: ${S.done.length} de ${P.cs.length} asignaturas\n`;
+  for(let t=S.start;t<=R.end;t++)s+=`\n${tCode(t)} (${R.load[t]||0} créditos)\n`+R.cs.filter(c=>R.at[c.c]<=t&&t<R.at[c.c]+Math.max(1,c.d)).map(c=>`- ${c.b} ${c.n}${c.part?` (${c.q} créditos, ${c.part})`:''}${R.at[c.c]<t?' (continúa)':''}\n`).join('');
+  s+='\n'+notes().join('\n')+'\n';
+  try{await navigator.clipboard.writeText(s);say('Proyección copiada.')}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();say(ok?'Proyección copiada.':'No se pudo copiar en este navegador.')}
+};
+const notes=()=>[...$('notes').children].map(p=>p.textContent).concat($('test').textContent);
+// ---- PDF: página 1 malla, página 2 en adelante resumen por semestre
+const PCT={g:.52,c0:.66,x:.36,mB:.52,mC:.40,mD:.62},tint=a=>RGB[a].map(v=>Math.round(255+(v-255)*PCT[a])); // relleno suave, como en la página
+const RGB={g:[255,133,68],c0:[245,245,39],x:[39,70,245],mB:[0,246,148],mC:[0,128,255],mD:[255,150,226]};
+function makePDF(){
+  const d=new jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'}),W=297,H=210,m=10,B=RGB.g,E=entry(),k=P.cs.reduce((s,c)=>s+got(c),0),T=terms();
+  const tx=(s,x,y,z=9,b=false,o)=>{d.setFont('helvetica',b?'bold':'normal');d.setFontSize(z);d.text(s,x,y,o)};
+  d.setProperties({title:`Proyección de malla ${S.num}`});
+  d.setFillColor(...B);d.rect(0,0,W,27,'F');d.setTextColor(20,22,43);
+  tx('Proyección de malla curricular, Espacios y Objetos',m,12,19,true);
+  tx(`N° de alumno ${S.num}   |   Plan ${label(P)}   |   Ingreso ${E.y}   |   Elaborada el ${now.toLocaleDateString('es-CL')}`,m,20,10);
+  tx(T.length?`Término: ${tCode(R.end)}`:'Plan completo',W-m,12,16,true,{align:'right'});tx(`${k} de ${P.tot} créditos aprobados`,W-m,20,10,false,{align:'right'});
+  const n=semMax(P),g=1.6,cw0=(W-2*m-g*(n-1))/n,mx=Math.max(...[...Array(n)].map((_,i)=>P.cs.filter(c=>c.p===i+1||anual(c)&&c.p===i).length)),ch=Math.min(18,(H-50)/mx-g);
+  for(let i=0;i<n;i++){const x=m+i*(cw0+g);d.setTextColor(20,22,43);tx(`Semestre ${i+1}`,x,34,9,true);
+    const an=P.cs.filter(c=>c.p===i+1&&anual(c)),off=P.cs.filter(c=>c.p===i&&anual(c)).length;
+    [...an,...P.cs.filter(c=>c.p===i+1&&!anual(c))].forEach((c,k)=>{const j=k+off,cw=anual(c)?2*cw0+g:cw0;const y=37+j*(ch+g),ok=S.done.includes(c.c),t=R.at[c.c];
+      d.setFillColor(...(ok?[245,245,248]:tint(area(c))));d.roundedRect(x,y,cw,ch,1.6,1.6,'F');d.setTextColor(...(ok?[150,153,167]:[20,22,43]));
+      d.setFont('helvetica','normal');let z=7,L;do{d.setFontSize(z);L=d.splitTextToSize(c.n,cw-2.4);z-=.25}while(L.length*(z+.25)*.39>ch-4.6&&z>4.5);
+      d.text(L,x+1.2,y+3,{lineHeightFactor:1.1});tx(`${ok?'Aprobada':when(c)} · ${c.k} cr.${anual(c)?' · anual':''}`,x+1.2,y+ch-1.2,ok||anual(c)||when(c).length<17?6.5:5.2,true)})}
+  d.setTextColor(90,93,117);{let lx=m;for(const [a,n] of [...AREAS.filter(([a])=>P.cs.some(c=>area(c)===a)),['','Aprobada, según lo declarado por el estudiante']]){d.setFillColor(...(a?tint(a):[240,240,244]));d.roundedRect(lx,H-8.6,6,3.2,1.2,1.2,'F');tx(n,lx+7.5,H-6,8);lx+=d.getTextWidth(n)+13}}
+  // resumen
+  d.addPage();d.setTextColor(20,22,43);let y=16;const lw=88;
+  tx('Créditos por semestre',m,y,13,true);y+=6;
+  T.forEach(t=>{const l=R.load[t]||0;d.setTextColor(20,22,43);tx(tCode(t),m,y,9,true);tx(cr(l),m+22,y,9);tx(l<P.min?`Bajo el mínimo de ${P.min}`:'Dentro del rango',m+45,y,9,l<P.min);y+=6.4});
+  tx(`Mínimo ${P.min} y máximo ${P.max} créditos por semestre.`,m,y+1,8);y+=12;
+  const X=P.cs.filter(c=>c.c.startsWith('DILD'));
+  if(X.length){tx('Créditos de extradisciplina',m,y,13,true);y+=6;tx('Código',m,y,8,true);tx('Aprobados',m+22,y,8,true);tx('Exigidos',m+42,y,8,true);tx('Estado',m+60,y,8,true);y+=5.4;
+    X.forEach(c=>{tx(c.c,m,y);tx(''+got(c),m+22,y);tx(''+c.k,m+42,y);tx(got(c)>=c.k?'Listo':'Pendiente',m+60,y);y+=5.4})}
+  // semestres en dos columnas
+  const cx=[m+lw+10,m+lw+10+92],bw=86;let c=0,yy=16;
+  const next=()=>{if(++c>1){d.addPage();c=0;cx[0]=m;cx[1]=m+145}yy=16};
+  for(const t of T){const cs=R.cs.filter(q=>R.at[q.c]<=t&&t<R.at[q.c]+dur(q)),h=9+cs.length*4.7;if(yy+h>H-10&&yy>16)next();
+    d.setFillColor(20,22,43);d.roundedRect(cx[c],yy-4.4,bw,6.4,2,2,'F');d.setTextColor(255);tx(tCode(t),cx[c]+3,yy,10,true);tx(cr(R.load[t]||0),cx[c]+bw-3,yy,9,false,{align:'right'});d.setTextColor(20,22,43);yy+=6.2;
+    cs.forEach(q=>{let z=8;const s=q.n.replace(/ \(diseño .*\)$/,'')+(q.d>1?` (anual, ${R.at[q.c]<t?2:1} de 2)`:q.part?` (${q.part})`:'');d.setFillColor(...RGB[area(q)]);d.circle(cx[c]+1.6,yy-.9,1.1,'F');tx(q.b,cx[c]+4,yy,7.5);d.setFont('helvetica','normal');for(;z>5;z-=.25){d.setFontSize(z);if(d.getTextWidth(s)<bw-32)break}tx(s,cx[c]+21,yy,z);tx(`${q.q/dur(q)} cr.`,cx[c]+bw-2,yy,7.5,false,{align:'right'});yy+=4.7});yy+=5.5}
+  // notas y firma
+  const nn=notes();d.setFont('helvetica','normal');d.setFontSize(7.5);const NL=nn.map(s=>d.splitTextToSize(s,lw)),NH=NL.reduce((a,l)=>a+l.length*3.1+1.6,0);
+  const foot=()=>{const N=d.getNumberOfPages();for(let i=2;i<=N;i++){d.setPage(i);d.setTextColor(90,93,117);tx(`N° ${S.num} · Plan ${P.id} · Página ${i} de ${N}`,W-m,7,7.5,false,{align:'right'})}return d};
+  if(d.getNumberOfPages()===2&&y+NH+34<H){ // caben bajo las tablas
+    y+=4;tx('Notas',m,y,13,true);y+=5.5;NL.forEach(l=>{tx(l,m,y,7.5);y+=l.length*3.1+1.6});
+    y=H-21;d.setDrawColor(20,22,43);d.line(m,y,m+lw,y);tx('Javiera Alvear Soto',m,y+5,11,true);tx(['Coordinadora Diseño Gráfico','Facultad de Diseño'],m,y+10,8.5);return foot()}
+  d.setFont('helvetica','normal');d.setFontSize(8.5);const LL=nn.map(s=>d.splitTextToSize(s,170)),nh=LL.reduce((a,l)=>a+l.length*4+2.5,0);
+  let ny;if(T.length>4||Math.max(y,c?H:yy)+nh+16>H){if(yy+0>H-nh-14||c||d.getNumberOfPages()===2){d.addPage();ny=20}else ny=H-nh-6}else ny=H-nh-6;
+  tx('Notas',m,ny-6,12,true);const n0=ny;LL.forEach(l=>{tx(l,m,ny,8.5);ny+=l.length*4+2.5});
+  const sx=205;d.setDrawColor(20,22,43);d.line(sx,n0+4,W-m,n0+4);tx('Javiera Alvear Soto',sx,n0+10,11,true);tx(['Coordinadora Diseño Gráfico','Facultad de Diseño'],sx,n0+15.5,9);
+  return foot();
+}
+// Formulario institucional donde el estudiante envía su proyección. Con el enlace rellenado de Forms,
+// {alumno}, {plan}, {termino} y {enlace} se reemplazan por los datos de la proyección.
+const FORMULARIO='https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=J4nXtdAlqUSDcNhuV8e6ljaB75C1I5JGsU_6byo4dwRUM0wzSUlHRzFRMldQUzNGWEIzWTcxNjJBSi4u&rda6fe80e25a0401685f9f99657b4b4ca=%7Balumno%7D&r99c7723abf0048149aba448c4e200bf7=%7Bplan%7D&r757b645c9c97443a86c709e3a63f47fe=%7Btermino%7D&ra5db1e7b6c3e43d4b447be706acca61a=%7Benlace%7D';
+// Enlace que reproduce la proyección completa: los datos van tras el # y no se envían a ningún servidor
+const enlace=()=>{let m=0n;P.cs.forEach((c,i)=>{if(S.done.includes(c.c))m|=1n<<BigInt(i)});
+  return 'https://javieraalvear.github.io/coord/DEO/#p='+btoa(JSON.stringify([S.num,P.id,m.toString(36),S.start,S.ext,S.wish,S.split])).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+function deEnlace(){
+  try{const x=/^#p=([\w-]+)$/.exec(location.hash);if(!x)return false;
+    const [num,id,m,start,ext,wish,split]=JSON.parse(atob(x[1].replace(/-/g,'+').replace(/_/g,'/'))),p=PLANS.find(p=>p.id===id),bits=[...m].reduce((a,ch)=>a*36n+BigInt(parseInt(ch,36)),0n);
+    if(!p||!Number.isInteger(start))return false;
+    const ok=c=>p.by[c.split('#')[0]],num1=o=>Object.fromEntries(Object.entries(o||{}).filter(([c,v])=>ok(c)&&Number.isInteger(v)));
+    ver=true;open(String(num).replace(/[^\dkK]/g,''),id,{start,done:p.cs.filter((_,i)=>bits>>BigInt(i)&1n).map(c=>c.c),ext:num1(ext),wish:num1(wish),
+      split:Object.fromEntries(Object.entries(split||{}).filter(([c,v])=>ok(c)&&Array.isArray(v)&&v.every(n=>Number.isInteger(n)&&n>0)))});
+    say('Abriste una proyección enviada por enlace.');return true}catch{ver=false;return false}
+}
+function ofrecer(){
+  const v={alumno:S.num,plan:P.id,termino:S.done.length<P.cs.length?tCode(R.end):'Plan completo',enlace:enlace()};
+  $('env').href=FORMULARIO.replace(/(?:\{|%7B)(alumno|plan|termino|enlace)(?:\}|%7D)/gi,(_,k)=>encodeURIComponent(v[k.toLowerCase()]));
+  $('envd').innerHTML=[['Número de alumno',v.alumno],['Plan de estudios',v.plan],['Semestre de término',v.termino]].map(x=>`<div><dt>${x[0]}</dt><dd>${esc(x[1])}</dd></div>`).join('');
+  $('cons').hidden=false;$('cons').scrollIntoView({block:'nearest'});
+}
+const dl=window.claude?.use?.('downloads');
+$('pdf').onclick=async()=>{
+  if(!window.jspdf){say('No se pudo cargar el generador de PDF. Revisa tu conexión y recarga la página.');return}
+  const name=`proyeccion-malla-DEO-${S.num}-${P.id}.pdf`;
+  try{const d=makePDF();
+    if(!dl){d.save(name);say('PDF generado.');ofrecer();return}
+    const x=await dl;if(!x){say('Esta vista no permite descargar. Usa «Copiar como texto».');return}
+    await x.save({filename:name,data:d.output('blob')});say('PDF generado.');ofrecer()
+  }catch(e){console.error(e);say('No se guardó el PDF. Inténtalo de nuevo.')}
+};
+mini();
+const boot=d=>{if(deEnlace())return;const u=db.get('malla-deo:ultimo');if(d?.S&&PLANS.some(p=>p.id===d.plan))open(d.S.num,d.plan,d.S);else if(u&&PLANS.some(p=>p.id===u.plan))open(u.num,u.plan);else if(d){$('num').value=d.num||'';$('pl').value=d.pl||'';mini()}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,plan:P.id,num:$('num').value,pl:$('pl').value}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
