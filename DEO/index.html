@@ -156,7 +156,7 @@ footer{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-cont
 <section class="band" id="fin"><div class="head"><div><h2>Guarda tu proyección</h2><p class="ins">El PDF reúne tu malla, los créditos y las asignaturas de cada semestre.</p></div><div class="acts"><button id="pdf">Exportar PDF</button><button class="btn" id="copy">Copiar como texto</button></div></div>
 <div class="cons" id="cons" hidden><div><h3>Envía tu proyección a tu coordinadora</h3><p class="ins">Se abrirá un formulario con estos datos y un enlace a tu proyección ya escritos. Inicia sesión con tu correo institucional, marca que aceptas y presiona Enviar.</p><dl id="envd"></dl></div><a id="env" target="_blank" rel="noopener">Abrir formulario</a></div>
 <div class="notes"><div id="notes"><p>* El curso se dicta siempre y cuando se cumpla con el mínimo de estudiantes para impartir el ramo.</p><p>** Proyección basada en el Plan de Estudios vigente a la fecha de elaboración. Podría sufrir modificaciones producto de cambios a la normativa, reglamentación institucional e implementación de nuevas asignaturas en Malla de Diseño, 2027.</p><p>*** ESTA PROYECCIÓN SUFRIRÁ MODIFICACIONES EN EL CASO DE QUE EL ESTUDIANTE REPRUEBE ALGUNA ASIGNATURA.</p></div>
-<div class="sig"><b>Javiera Alvear Soto</b>Coordinadora Diseño Gráfico<br>Facultad de Diseño</div></div></section>
+<div class="sig"><b>Soledad Castillo V.</b>Coordinadora Espacios y Objetos<br>Facultad de Diseño</div></div></section>
 </main>
 <footer class="band"><div><p class="test" id="test">(*) Esta plataforma está en estado de prueba, podrían existir errores. Ante cualquier duda, consulta a tu coordinadora.</p><p>La proyección es para lectura del estudiante y de su coordinadora académica, únicamente con fines académicos. <span id="priv">Tu número de alumno y tus marcas se guardan solo en este navegador. Tu coordinadora recibe únicamente lo que tú le envíes por el formulario.</span></p></div><button class="btn" id="wipe" hidden>Borrar mis datos</button></footer>
 <div id="msg" role="status" hidden></div>
@@ -1218,11 +1218,11 @@ function makePDF(){
   const foot=()=>{const N=d.getNumberOfPages();for(let i=2;i<=N;i++){d.setPage(i);d.setTextColor(90,93,117);tx(`N° ${S.num} · Plan ${P.id} · Página ${i} de ${N}`,W-m,7,7.5,false,{align:'right'})}return d};
   if(d.getNumberOfPages()===2&&y+NH+34<H){ // caben bajo las tablas
     y+=4;tx('Notas',m,y,13,true);y+=5.5;NL.forEach(l=>{tx(l,m,y,7.5);y+=l.length*3.1+1.6});
-    y=H-21;d.setDrawColor(20,22,43);d.line(m,y,m+lw,y);tx('Javiera Alvear Soto',m,y+5,11,true);tx(['Coordinadora Diseño Gráfico','Facultad de Diseño'],m,y+10,8.5);return foot()}
+    y=H-21;d.setDrawColor(20,22,43);d.line(m,y,m+lw,y);tx('Soledad Castillo V.',m,y+5,11,true);tx(['Coordinadora Espacios y Objetos','Facultad de Diseño'],m,y+10,8.5);return foot()}
   d.setFont('helvetica','normal');d.setFontSize(8.5);const LL=nn.map(s=>d.splitTextToSize(s,170)),nh=LL.reduce((a,l)=>a+l.length*4+2.5,0);
   let ny;if(T.length>4||Math.max(y,c?H:yy)+nh+16>H){if(yy+0>H-nh-14||c||d.getNumberOfPages()===2){d.addPage();ny=20}else ny=H-nh-6}else ny=H-nh-6;
   tx('Notas',m,ny-6,12,true);const n0=ny;LL.forEach(l=>{tx(l,m,ny,8.5);ny+=l.length*4+2.5});
-  const sx=205;d.setDrawColor(20,22,43);d.line(sx,n0+4,W-m,n0+4);tx('Javiera Alvear Soto',sx,n0+10,11,true);tx(['Coordinadora Diseño Gráfico','Facultad de Diseño'],sx,n0+15.5,9);
+  const sx=205;d.setDrawColor(20,22,43);d.line(sx,n0+4,W-m,n0+4);tx('Soledad Castillo V.',sx,n0+10,11,true);tx(['Coordinadora Espacios y Objetos','Facultad de Diseño'],sx,n0+15.5,9);
   return foot();
 }
 // Formulario institucional donde el estudiante envía su proyección. Con el enlace rellenado de Forms,
