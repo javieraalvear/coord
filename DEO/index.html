@@ -1177,10 +1177,10 @@ $('wipe').onclick=()=>{PLANS.forEach(p=>db.del(`malla-deo:${S.num}:${p.id}`));db
 $('copy').onclick=async()=>{
   let s=`Proyección de malla, Espacios y Objetos\nAlumno ${S.num}, plan ${label(P)}\nIngreso ${entry().y}, término proyectado ${tCode(R.end)}\nAprobadas: ${S.done.length} de ${P.cs.length} asignaturas\n`;
   for(let t=S.start;t<=R.end;t++)s+=`\n${tCode(t)} (${R.load[t]||0} créditos)\n`+R.cs.filter(c=>R.at[c.c]<=t&&t<R.at[c.c]+Math.max(1,c.d)).map(c=>`- ${c.b} ${c.n}${c.part?` (${c.q} créditos, ${c.part})`:''}${R.at[c.c]<t?' (continúa)':''}\n`).join('');
-  s+='\n'+notes().join('\n')+'\n';
+  s+='\n'+[...notes(),$('test').textContent].join('\n')+'\n';
   try{await navigator.clipboard.writeText(s);say('Proyección copiada.')}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();say(ok?'Proyección copiada.':'No se pudo copiar en este navegador.')}
 };
-const notes=()=>[...$('notes').children].map(p=>p.textContent).concat($('test').textContent);
+const notes=()=>[...$('notes').children].map(p=>p.textContent); // el aviso de plataforma en prueba va en la página y en el texto copiado, no en el PDF
 // ---- PDF: página 1 malla, página 2 en adelante resumen por semestre
 const PCT={g:.52,c0:.66,x:.36,mB:.52,mC:.40,mD:.62},tint=a=>RGB[a].map(v=>Math.round(255+(v-255)*PCT[a])); // relleno suave, como en la página
 const RGB={g:[255,133,68],c0:[245,245,39],x:[39,70,245],mB:[0,246,148],mC:[0,128,255],mD:[255,150,226]};
