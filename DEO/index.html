@@ -60,6 +60,7 @@ form button,#pdf{height:54px;border:0;border-radius:27px;background:var(--k);col
 .c[aria-pressed=true]{background:var(--ok);color:var(--okink)}
 .ins{color:var(--soft);font-style:italic}header .ins,#fin .head .ins{color:var(--mut)}
 .mid{flex:1}#leg{display:flex;flex-wrap:wrap;gap:3px 16px;font-size:13px;margin-top:3px;max-width:none}#leg span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#leg i{width:22px;height:13px;border-radius:5px;background:var(--f)}#leg .ap i{background:var(--ok);box-shadow:inset 0 0 0 1px var(--line)}
+.c.aut{outline:2px solid var(--warn);outline-offset:-2px}.c.aut em,#laut b{color:var(--warn)}.ag.aut em,.ac0.aut em{color:light-dark(#8a0024,#ffd0da)}.k .low.au{display:block;width:fit-content;background:#b3123f}
 .c.req{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
 .c.dep{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--soft)}
 #rel{height:2.5em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:13.5px;line-height:1.25;max-width:none;color:var(--soft)}
@@ -149,7 +150,7 @@ footer{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-cont
 <div class="scroll" id="sc"><div id="grid"></div></div><div id="inc"></div></section>
 <section class="band"><div class="tabs"><div><h2>Créditos por semestre</h2><table><thead><tr><th>Semestre<th>Créditos<th>Estado</thead><tbody id="tc"></tbody></table><p id="apr"></p></div>
 <div id="xd"><h2>Créditos de extradisciplina</h2><table><thead><tr><th>Código<th>Aprobados<th>Exigidos<th>Estado</thead><tbody id="tx"></tbody></table><p class="hint ins" style="margin-top:8px">Escribe cuántos créditos llevas aprobados en cada código.</p></div></div></section>
-<section class="band" id="plan2"><div class="head"><div><h2>Lo que te queda por cursar</h2><h3 class="ac">A considerar:</h3><ul class="pts"><li id="rules"></li><li>Las asignaturas se dictan exclusivamente en el 1° semestre o en el 2° semestre, con algunas excepciones.</li></ul></div></div><p class="how"><span class="ins">Arrastra una asignatura a otro semestre, o usa las flechas. Si mueves una asignatura, el resto se reordena.</span> <button class="btn" id="auto" hidden>Volver al orden automático</button></p>
+<section class="band" id="plan2"><div class="head"><div><h2>Lo que te queda por cursar</h2><h3 class="ac">A considerar:</h3><ul class="pts"><li id="rules"></li><li>Las asignaturas se dictan exclusivamente en el 1° semestre o en el 2° semestre, con algunas excepciones.</li></ul></div></div><p class="how"><span class="ins">Arrastra una asignatura a otro semestre, o usa las flechas. Si mueves una asignatura, el resto se reordena. También puedes pedir adelantar una asignatura, en paralelo a su prerrequisito o antes: quedará marcada con !!!, porque debe autorizarla tu coordinadora.</span> <button class="btn" id="auto" hidden>Volver al orden automático</button></p>
 <div class="set">
 <label>Próximo semestre que inscribes<select id="st"></select></label>
 </div><div id="out"></div></section>
@@ -971,7 +972,7 @@ function project(P,done,o){
   const nivel=front;
   if((front+1)%2!==o.start%2)front++; // se parte del periodo que se dicta en el próximo semestre
   const run=(ord,flex)=>{
-    const fin={},left={},at={},load={},why={};D.forEach(c=>fin[c]=o.start);I.forEach(c=>left[c.b]=(left[c.b]||0)+1);
+    const fin={},left={},at={},load={},why={},aut={};D.forEach(c=>fin[c]=o.start);I.forEach(c=>left[c.b]=(left[c.b]||0)+1);
     let pend=I,t=o.start;
     for(;pend.length&&t<o.start+60;t++){
       const low=Math.min(...pend.map(c=>c.p)),w=c=>o.wish[c.c]>=o.start?o.wish[c.c]:0;
@@ -979,7 +980,10 @@ function project(P,done,o){
       const apto=()=>{const m=TT.r.filter(x=>left[x]||!(fin[x]<=t));return !m.length||m.length===1&&chica(P.by[m[0]],DIVIDE.includes(m[0])?I.filter(c=>c.b===m[0]&&!(at[c.c]+span(c)<=t)).reduce((s,c)=>s+c.q,0):undefined)};
       const block=c=>{
         const m=c.r.filter(x=>left[x]||!(fin[x]<=t+seguido(c,P.by[x])));
-        if(m.length&&!(c.co&&apto()&&m.every(x=>TT.r.includes(x))))return 'falta '+(m.length>2?`aprobar ${m.length} prerrequisitos`:m.map(x=>P.by[x].n).join(' y '));
+        // Pedir adelantar: el estudiante puede ponerla junto a su prerrequisito o antes, y queda marcada para que la coordinación autorice.
+        // No aplica al Taller de Título (Artículo 6)
+        delete aut[c.c];const falta=m.length&&!(c.co&&apto()&&m.every(x=>TT.r.includes(x)));
+        if(falta&&c.c!==TT.c&&w(c)===t)aut[c.c]=m;else if(falta)return 'falta '+(m.length>2?`aprobar ${m.length} prerrequisitos`:m.map(x=>P.by[x].n).join(' y '));
         if(!offered(c,t))return `se dicta solo el ${c.p%2?1:2}° semestre`;
         // El tope de adelanto solo ordena la proyección automática: lo que mueve el estudiante puede adelantarse sin ese límite
         if(!w(c)&&c.p>low+P.ad&&!c.part&&!(c.co&&apto()))return 'adelanto automático';
@@ -993,12 +997,13 @@ function project(P,done,o){
       pend.forEach(c=>{if(w(c)===t&&at[c.c]==null)why[c.c]=block(c)||`se superan los ${P.max} créditos`});
       pend=pend.filter(c=>at[c.c]==null);
     }
-    return {at,load,why,cs:I,bad:Object.keys(why).length,end:Math.max(o.start-1,...I.filter(c=>at[c.c]!=null).map(c=>at[c.c]+span(c)-1))};
+    for(const k in aut){aut[k]=aut[k].filter(x=>!(fin[x]<=at[k]+seguido(I.find(c=>c.c===k),P.by[x])));if(!aut[k].length||at[k]!==o.wish[k])delete aut[k]}
+    return {at,load,why,aut,na:Object.keys(aut).length,cs:I,bad:Object.keys(why).length,end:Math.max(o.start-1,...I.filter(c=>at[c.c]!=null).map(c=>at[c.c]+span(c)-1))};
   };
   // Se prefiere el orden de la malla; las alternativas solo se usan si acortan la carrera
   const A=(x,y)=>x.p-y.p||h[y.c]-h[x.c]||y.k-x.k,B=(x,y)=>h[y.c]-h[x.c]||x.p-y.p||y.k-x.k;
   const am=c=>+AMBOS.some(x=>c.c.startsWith(x)),C=(x,y)=>am(x)-am(y)||A(x,y); // lo que se dicta siempre puede esperar
-  const best=[run(A),run(C),run(B),run(A,true),run(C,true),run(B,true)].reduce((a,b)=>b.bad<a.bad||b.bad===a.bad&&(b.end<a.end||b.end===a.end&&TT&&b.at[TT.c]<a.at[TT.c])?b:a); // a igual término, antes el Taller de Título
+  const best=[run(A),run(C),run(B),run(A,true),run(C,true),run(B,true)].reduce((a,b)=>b.bad<a.bad||b.bad===a.bad&&(b.na<a.na||b.na===a.na&&(b.end<a.end||b.end===a.end&&TT&&b.at[TT.c]<a.at[TT.c]))?b:a); // a igual término, antes el Taller de Título
   // Prioridad al mostrar: primero lo más atrasado de la malla, luego más créditos, luego talleres y seminarios
   const tipo=c=>/^Taller/.test(c.n)?0:/^Seminario/.test(c.n)?1:2,sem=c=>P.by[c.b].p;
   best.cs=[...best.cs].sort((a,b)=>sem(a)-sem(b)||b.q-a.q||tipo(a)-tipo(b)||a.n.localeCompare(b.n,'es'));
@@ -1039,16 +1044,21 @@ function grid(){
     if(a.length){h+=`<div class="duo"><div class="two"><div class="col">${head(i)}</div><div class="col">${head(i+1)}</div></div>${a.map(cell).join('')}<div class="two rest"><div class="col">${body(i)}</div><div class="col">${body(i+1)}</div></div></div>`;i++}
     else h+=`<div class="col">${head(i)}${body(i)}</div>`}
   $('grid').innerHTML=h;
-  $('leg').innerHTML=AREAS.filter(([a])=>P.cs.some(c=>area(c)===a)).map(([a,n])=>`<span class="a${a}"><i></i>${n}</span>`).join('')+'<span class="ap"><i></i>Aprobada</span>';
+  $('leg').innerHTML=AREAS.filter(([a])=>P.cs.some(c=>area(c)===a)).map(([a,n])=>`<span class="a${a}"><i></i>${n}</span>`).join('')+'<span class="ap"><i></i>Aprobada</span><span id="laut" hidden><b>!!!</b> Debe autorizar tu coordinadora</span>';
   $('sc').scrollLeft=0;
   $('rules').textContent=`El plan de estudios permite mínimo ${P.min} y máximo ${P.max} créditos por semestre.`;
 }
 function reqText(c){return /^Taller de título/.test(c.n)?'Requiere todo aprobado hasta 4° año':!c.r.length?'Sin prerrequisitos':c.r.length>6?`Requiere ${c.r.length} asignaturas anteriores`:'Requiere '+c.r.map(x=>P.by[x].n).join(', ')}
 const when=c=>[...new Set(R.cs.filter(x=>x.b===c.c).flatMap(x=>Array.from({length:Math.ceil(dur(x))},(_,i)=>R.at[x.c]+i)))].sort().map(tCode).join(' y ');
+// Adelantos que debe autorizar la coordinación: '' si no aplica
+const autT=c=>{const m=R.aut[c.c];if(!m)return '';if(m.length>2)return `sin aprobar ${m.length} de sus prerrequisitos`;
+  const ini=x=>Math.min(...R.cs.filter(q=>q.b===x).map(q=>R.at[q.c]));return m.map(x=>(ini(x)>R.at[c.c]?'antes de ':'en paralelo a ')+P.by[x].n).join(' y ')};
+const pedidos=()=>{const a=R.cs.filter(c=>R.aut[c.c]);return a.length?['!!! Debe autorizar tu coordinadora: '+a.map(c=>`${c.n} en ${tCode(R.at[c.c])}, ${autT(c)}`).join('; ')+'.']:[]};
 function draw(){
   $('cons').hidden=true;
   const D=new Set(S.done);R=project(P,S.done,S);
-  for(const c of P.cs){const e=$('c-'+c.c),ok=D.has(c.c);e.setAttribute('aria-pressed',ok);e.className='c'+(anual(c)?' an':'')+(ok?'':' a'+area(c));e.querySelector('em').textContent=ok?'✓':when(c)}
+  for(const c of P.cs){const e=$('c-'+c.c),ok=D.has(c.c);e.setAttribute('aria-pressed',ok);const au=!ok&&R.aut[c.c];e.className='c'+(anual(c)?' an':'')+(ok?'':' a'+area(c))+(au?' aut':'');e.querySelector('em').textContent=ok?'✓':(au?'!!! ':'')+when(c)}
+  $('laut').hidden=!R.na;
   document.querySelectorAll('button.all').forEach(b=>b.textContent=P.cs.filter(c=>c.p==b.dataset.p).every(c=>D.has(c.c))?'Desmarcar todo':'Marcar todo');
   const ap=P.cs.filter(c=>D.has(c.c)),k=P.cs.reduce((s,c)=>s+got(c),0),E=entry(),left=P.cs.length-ap.length;
   $('ent').textContent=`Ingresaste a la carrera el ${E.y}.`+(E.bad?` Tu plan es de ${E.p}: revisa que sea el correcto.`:'');
@@ -1067,7 +1077,7 @@ function draw(){
   const foc=document.activeElement?.id;
   let h='';
   const card=c=>{const w=S.wish[c.c]>=S.start?S.wish[c.c]:0,t=R.at[c.c],tt=/^Taller de título/.test(c.n),T=c.k-(S.ext[c.b]||0),V=DIVIDE.includes(c.b)?[...new Set([2,4,6,8,c.q,T])].filter(v=>v<=T).sort((a,b)=>a-b):[];
-    return `<b>${esc(c.n)}</b><small>${c.b}, ${anual(c)?`anual: ${cr(c.q)}, ${c.q/c.d} en ${tCode(t)} y ${c.q/c.d} en ${tCode(t+1)}`:cr(c.q)}${c.d<1?', medio semestre':''}${c.part?', '+c.part:''}. ${esc(reqText(c))}</small>${P.by[c.b].p<R.nivel?`<span class="low">Pendiente del semestre ${P.by[c.b].p}</span>`:''}${tt?'<small>Para rendir el Examen de Título debes tener aprobadas la Práctica Profesional y las demás asignaturas del 9° semestre.</small>':''}${R.why[c.c]?`<span class="low">No cabe en ${tCode(w)}: ${esc(R.why[c.c])}.</span>`:''}<span class="ctl">${[['l',-1,'‹','anterior'],['g',1,'›','siguiente']].map(([i,s,ch,w])=>`<button class="ar" id="${i}-${c.c}" data-m="${c.c}" data-s="${s}" aria-label="Mover ${esc(c.n)}${c.part?', '+c.part:''} a un semestre ${w}">${ch}</button>`).join('')}${V.length>1?`<select id="d-${c.c}" data-d="${c.c}" aria-label="Créditos que cursas en ${tCode(t)}">${V.map(v=>`<option value="${v}"${v===c.q?' selected':''}>${v===T?`Todo (${v})`:`${v} cr.`}</option>`).join('')}</select>`:''}</span>`};
+    return `<b>${esc(c.n)}</b><small>${c.b}, ${anual(c)?`anual: ${cr(c.q)}, ${c.q/c.d} en ${tCode(t)} y ${c.q/c.d} en ${tCode(t+1)}`:cr(c.q)}${c.d<1?', medio semestre':''}${c.part?', '+c.part:''}. ${esc(reqText(c))}</small>${P.by[c.b].p<R.nivel?`<span class="low">Pendiente del semestre ${P.by[c.b].p}</span>`:''}${R.aut[c.c]?`<span class="low au">!!! Debe autorizar tu coordinadora: ${esc(autT(c))}.</span>`:''}${tt?'<small>Para rendir el Examen de Título debes tener aprobadas la Práctica Profesional y las demás asignaturas del 9° semestre.</small>':''}${R.why[c.c]?`<span class="low">No cabe en ${tCode(w)}: ${esc(R.why[c.c])}.</span>`:''}<span class="ctl">${[['l',-1,'‹','anterior'],['g',1,'›','siguiente']].map(([i,s,ch,w])=>`<button class="ar" id="${i}-${c.c}" data-m="${c.c}" data-s="${s}" aria-label="Mover ${esc(c.n)}${c.part?', '+c.part:''} a un semestre ${w}">${ch}</button>`).join('')}${V.length>1?`<select id="d-${c.c}" data-d="${c.c}" aria-label="Créditos que cursas en ${tCode(t)}">${V.map(v=>`<option value="${v}"${v===c.q?' selected':''}>${v===T?`Todo (${v})`:`${v} cr.`}</option>`).join('')}</select>`:''}</span>`};
   const li=c=>`<li class="k a${area(c)}" data-k="${c.c}"><i class="grip" aria-hidden="true"></i>${card(c)}</li>`,AN=R.cs.filter(anual);
   // Los semestres unidos por una asignatura anual van en un mismo bloque, con la anual dibujada a lo ancho de los dos
   if(left)for(let t=S.start;t<=R.end+2;){
@@ -1123,7 +1133,7 @@ function rel(e){
   const b=e.target.closest?.('.c');document.querySelectorAll('.req,.dep').forEach(x=>x.classList.remove('req','dep'));
   $('rel').classList.toggle('ins',!b);if(!b){$('rel').textContent=relIdle;return}const c=P.by[b.dataset.c],d=P.cs.filter(x=>x.r.includes(c.c)),near=d.filter(x=>x.r.length<=6);
   c.r.forEach(x=>$('c-'+x).classList.add('req'));near.forEach(x=>$('c-'+x.c).classList.add('dep'));
-  $('rel').textContent=`${c.c} ${c.n}. ${reqText(c)}. ${near.length?'Abre '+near.map(x=>x.n).join(', ')+'.':''}`;
+  $('rel').textContent=`${c.c} ${c.n}. ${reqText(c)}. ${R.aut[c.c]?`!!! Debe autorizar tu coordinadora: ${autT(c)}. `:''}${near.length?'Abre '+near.map(x=>x.n).join(', ')+'.':''}`;
 }
 $('grid').addEventListener('pointerover',rel);$('grid').addEventListener('focusin',rel);$('grid').addEventListener('pointerleave',rel);
 $('inc').addEventListener('click',e=>{if(e.target.id==='fix')act(()=>{const s=new Set(S.done),go=c=>P.by[c].r.forEach(x=>{if(!s.has(x)){s.add(x);go(x)}});[...s].forEach(go);S.done=[...s]})});
@@ -1133,12 +1143,12 @@ $('st').onchange=e=>{S.start=+e.target.value;save()};
 $('auto').onclick=()=>{act(()=>S.wish={});say('Se quitaron tus movimientos. Puedes deshacer.')};
 $('tx').addEventListener('change',e=>{const c=P.by[e.target.dataset.x];if(c)act(()=>{const v=Math.max(0,Math.min(c.k,Math.round(+e.target.value)||0));S.done=S.done.filter(x=>x!==c.c);S.ext={...S.ext};delete S.ext[c.c];if(v>=c.k)S.done.push(c.c);else if(v)S.ext[c.c]=v})});
 // Mueve una asignatura solo si cabe en ese semestre; si no, explica por qué
-const tryAt=(c,t)=>{const r=project(P,S.done,{...S,wish:{...S.wish,[c]:t}});return r.at[c]===t?'':r.why[c]||'no cabe en ese semestre'};
+const prueba=(c,t)=>{const r=project(P,S.done,{...S,wish:{...S.wish,[c]:t}});return {no:r.at[c]===t?'':r.why[c]||'no cabe en ese semestre',au:!!r.aut[c]}},tryAt=(c,t)=>prueba(c,t).no;
 function move(c,t){
   const x=R.cs.find(x=>x.c===c),no=t&&tryAt(c,t),end=R.end;if(!x)return;
   if(no){draw();say(`${x.n} no se puede mover a ${tCode(t)}: ${no}.`);return}
   act(()=>{const w={...S.wish};if(t)w[c]=t;else delete w[c];S.wish=w});
-  say(t?`${x.n} quedó en ${tCode(t)}.${R.end!==end?` Tu semestre de término ahora es ${tCode(R.end)}.`:''}`:`${x.n} volvió a su semestre automático.`);
+  say(t?`${x.n} quedó en ${tCode(t)}.${R.aut[c]?' !!! Debe autorizar tu coordinadora.':''}${R.end!==end?` Tu semestre de término ahora es ${tCode(R.end)}.`:''}`:`${x.n} volvió a su semestre automático.`);
 }
 // Cambia los créditos de una parte; lo que falta o sobra se ajusta en las demás
 function divide(id,v){
@@ -1156,19 +1166,19 @@ $('out').addEventListener('click',e=>{const b=e.target.closest('.ar');if(!b)retu
 // Arrastrar: con el mouse desde cualquier parte de la tarjeta, con el dedo desde el asa
 let dr=null;
 const over=()=>{const a=document.elementsFromPoint(dr.x,dr.y).find(e=>e.matches('.t'));if(a===dr.col)return;dr.col?.classList.remove('in');dr.col=a;a?.classList.add('in');
-  const t=a&&+a.dataset.t;dr.g.lastChild.textContent=!a||t===dr.from?'Suéltala en otro semestre':dr.no[t]?`${tCode(t)}: ${dr.no[t]}`:`Soltar en ${tCode(t)}`};
+  const t=a&&+a.dataset.t;dr.g.lastChild.textContent=!a||t===dr.from?'Suéltala en otro semestre':dr.no[t]?`${tCode(t)}: ${dr.no[t]}`:`Soltar en ${tCode(t)}`+(dr.au[t]?'. !!! Debe autorizar tu coordinadora':'')};
 const roll=()=>{if(!dr?.g)return;const z=90,v=dr.y<z?dr.y-z:dr.y>innerHeight-z?dr.y-innerHeight+z:0;if(v){scrollBy(0,v/5);over()}dr.raf=requestAnimationFrame(roll)};
 const stop=()=>{if(!dr)return;cancelAnimationFrame(dr.raf);dr.g?.remove();dr.li.classList.remove('drag');$('out').classList.remove('dragging');document.querySelectorAll('.t').forEach(a=>a.classList.remove('no','in'));dr=null};
 $('out').addEventListener('pointerdown',e=>{
   const li=e.target.closest('.k');if(!li||e.button||e.target.closest('select,button')||e.pointerType!=='mouse'&&!e.target.closest('.grip'))return;
-  stop();dr={li,c:li.dataset.k,from:R.at[li.dataset.k],x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId,no:{}};if(e.pointerType==='mouse')e.preventDefault();
+  stop();dr={li,c:li.dataset.k,from:R.at[li.dataset.k],x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,id:e.pointerId,no:{},au:{}};if(e.pointerType==='mouse')e.preventDefault();
 });
 addEventListener('pointermove',e=>{
   if(!dr||e.pointerId!==dr.id)return;dr.x=e.clientX;dr.y=e.clientY;
   if(!dr.g){if(Math.hypot(dr.x-dr.x0,dr.y-dr.y0)<6)return;
     const g=dr.g=document.createElement('div');g.className='ghost';g.append(Object.assign(document.createElement('b'),{textContent:R.cs.find(c=>c.c===dr.c).n}),document.createElement('span'));document.body.append(g);
     dr.li.classList.add('drag');$('out').classList.add('dragging');
-    document.querySelectorAll('.t').forEach(a=>{const t=+a.dataset.t;if(t!==dr.from&&(dr.no[t]=tryAt(dr.c,t)))a.classList.add('no')});dr.col=null;dr.g.lastChild.textContent='Suéltala en otro semestre';roll()}
+    document.querySelectorAll('.t').forEach(a=>{const t=+a.dataset.t;if(t===dr.from)return;const q=prueba(dr.c,t);dr.no[t]=q.no;dr.au[t]=q.au;if(q.no)a.classList.add('no')});dr.col=null;dr.g.lastChild.textContent='Suéltala en otro semestre';roll()}
   dr.g.style.transform=`translate(${Math.min(dr.x+12,innerWidth-250)}px,${dr.y+12}px) rotate(-3deg)`;over();
 });
 addEventListener('pointerup',e=>{if(!dr||e.pointerId!==dr.id)return;const {g,col,c,from}=dr;stop();if(g&&col&&+col.dataset.t!==from)move(c,+col.dataset.t)});
@@ -1176,11 +1186,11 @@ addEventListener('pointercancel',stop);addEventListener('keydown',e=>e.key==='Es
 $('wipe').onclick=()=>{PLANS.forEach(p=>db.del(`malla-deo:${S.num}:${p.id}`));db.del('malla-deo:ultimo');S=null;hist=[];$('num').value='';$('pl').value='';show(false);mini();scrollTo(0,0);say('Datos borrados de este navegador.')};
 $('copy').onclick=async()=>{
   let s=`Proyección de malla, Espacios y Objetos\nAlumno ${S.num}, plan ${label(P)}\nIngreso ${entry().y}, término proyectado ${tCode(R.end)}\nAprobadas: ${S.done.length} de ${P.cs.length} asignaturas\n`;
-  for(let t=S.start;t<=R.end;t++)s+=`\n${tCode(t)} (${R.load[t]||0} créditos)\n`+R.cs.filter(c=>R.at[c.c]<=t&&t<R.at[c.c]+Math.max(1,c.d)).map(c=>`- ${c.b} ${c.n}${c.part?` (${c.q} créditos, ${c.part})`:''}${R.at[c.c]<t?' (continúa)':''}\n`).join('');
-  s+='\n'+[...notes(),$('test').textContent].join('\n')+'\n';
+  for(let t=S.start;t<=R.end;t++)s+=`\n${tCode(t)} (${R.load[t]||0} créditos)\n`+R.cs.filter(c=>R.at[c.c]<=t&&t<R.at[c.c]+Math.max(1,c.d)).map(c=>`- ${c.b} ${c.n}${c.part?` (${c.q} créditos, ${c.part})`:''}${R.at[c.c]<t?' (continúa)':''}${R.aut[c.c]?' (!!! debe autorizar tu coordinadora)':''}\n`).join('');
+  s+='\n'+[...pedidos(),...notes()].join('\n')+'\n';
   try{await navigator.clipboard.writeText(s);say('Proyección copiada.')}catch{const a=document.createElement('textarea');a.value=s;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();say(ok?'Proyección copiada.':'No se pudo copiar en este navegador.')}
 };
-const notes=()=>[...$('notes').children].map(p=>p.textContent); // el aviso de plataforma en prueba va en la página y en el texto copiado, no en el PDF
+const notes=()=>[...$('notes').children].map(p=>p.textContent); // el aviso de plataforma en prueba va solo en la página
 // ---- PDF: página 1 malla, página 2 en adelante resumen por semestre
 const PCT={g:.52,c0:.66,x:.36,mB:.52,mC:.40,mD:.62},tint=a=>RGB[a].map(v=>Math.round(255+(v-255)*PCT[a])); // relleno suave, como en la página
 const RGB={g:[255,133,68],c0:[245,245,39],x:[39,70,245],mB:[0,246,148],mC:[0,128,255],mD:[255,150,226]};
@@ -1198,7 +1208,7 @@ function makePDF(){
     [...an,...P.cs.filter(c=>c.p===i+1&&!anual(c))].forEach((c,k)=>{const j=k+off,cw=anual(c)?2*cw0+g:cw0;const y=37+j*(ch+g),ok=S.done.includes(c.c),t=R.at[c.c];
       d.setFillColor(...(ok?[245,245,248]:tint(area(c))));d.roundedRect(x,y,cw,ch,1.6,1.6,'F');d.setTextColor(...(ok?[150,153,167]:[20,22,43]));
       d.setFont('helvetica','normal');let z=7,L;do{d.setFontSize(z);L=d.splitTextToSize(c.n,cw-2.4);z-=.25}while(L.length*(z+.25)*.39>ch-4.6&&z>4.5);
-      d.text(L,x+1.2,y+3,{lineHeightFactor:1.1});tx(`${ok?'Aprobada':when(c)} · ${c.k} cr.${anual(c)?' · anual':''}`,x+1.2,y+ch-1.2,ok||anual(c)||when(c).length<17?6.5:5.2,true)})}
+      d.text(L,x+1.2,y+3,{lineHeightFactor:1.1});if(!ok&&R.aut[c.c])d.setTextColor(179,18,63);tx(`${ok?'Aprobada':(R.aut[c.c]?'!!! ':'')+when(c)} · ${c.k} cr.${anual(c)?' · anual':''}`,x+1.2,y+ch-1.2,ok||anual(c)||when(c).length<17?6.5:5.2,true)})}
   d.setTextColor(90,93,117);{let lx=m;for(const [a,n] of [...AREAS.filter(([a])=>P.cs.some(c=>area(c)===a)),['','Aprobada, según lo declarado por el estudiante']]){d.setFillColor(...(a?tint(a):[240,240,244]));d.roundedRect(lx,H-8.6,6,3.2,1.2,1.2,'F');tx(n,lx+7.5,H-6,8);lx+=d.getTextWidth(n)+13}}
   // resumen
   d.addPage();d.setTextColor(20,22,43);let y=16;const lw=88;
@@ -1213,9 +1223,9 @@ function makePDF(){
   const next=()=>{if(++c>1){d.addPage();c=0;cx[0]=m;cx[1]=m+145}yy=16};
   for(const t of T){const cs=R.cs.filter(q=>R.at[q.c]<=t&&t<R.at[q.c]+dur(q)),h=9+cs.length*4.7;if(yy+h>H-10&&yy>16)next();
     d.setFillColor(20,22,43);d.roundedRect(cx[c],yy-4.4,bw,6.4,2,2,'F');d.setTextColor(255);tx(tCode(t),cx[c]+3,yy,10,true);tx(cr(R.load[t]||0),cx[c]+bw-3,yy,9,false,{align:'right'});d.setTextColor(20,22,43);yy+=6.2;
-    cs.forEach(q=>{let z=8;const s=q.n.replace(/ \(diseño .*\)$/,'')+(q.d>1?` (anual, ${R.at[q.c]<t?2:1} de 2)`:q.part?` (${q.part})`:'');d.setFillColor(...RGB[area(q)]);d.circle(cx[c]+1.6,yy-.9,1.1,'F');tx(q.b,cx[c]+4,yy,7.5);d.setFont('helvetica','normal');for(;z>5;z-=.25){d.setFontSize(z);if(d.getTextWidth(s)<bw-32)break}tx(s,cx[c]+21,yy,z);tx(`${q.q/dur(q)} cr.`,cx[c]+bw-2,yy,7.5,false,{align:'right'});yy+=4.7});yy+=5.5}
+    cs.forEach(q=>{let z=8;const s=(R.aut[q.c]?'!!! ':'')+q.n.replace(/ \(diseño .*\)$/,'')+(q.d>1?` (anual, ${R.at[q.c]<t?2:1} de 2)`:q.part?` (${q.part})`:'');d.setFillColor(...RGB[area(q)]);d.circle(cx[c]+1.6,yy-.9,1.1,'F');tx(q.b,cx[c]+4,yy,7.5);d.setFont('helvetica','normal');for(;z>5;z-=.25){d.setFontSize(z);if(d.getTextWidth(s)<bw-32)break}tx(s,cx[c]+21,yy,z);tx(`${q.q/dur(q)} cr.`,cx[c]+bw-2,yy,7.5,false,{align:'right'});yy+=4.7});yy+=5.5}
   // notas y firma
-  const nn=notes();d.setFont('helvetica','normal');d.setFontSize(7.5);const NL=nn.map(s=>d.splitTextToSize(s,lw)),NH=NL.reduce((a,l)=>a+l.length*3.1+1.6,0);
+  const nn=[...pedidos(),...notes()];d.setFont('helvetica','normal');d.setFontSize(7.5);const NL=nn.map(s=>d.splitTextToSize(s,lw)),NH=NL.reduce((a,l)=>a+l.length*3.1+1.6,0);
   const foot=()=>{const N=d.getNumberOfPages();for(let i=2;i<=N;i++){d.setPage(i);d.setTextColor(90,93,117);tx(`N° ${S.num} · Plan ${P.id} · Página ${i} de ${N}`,W-m,7,7.5,false,{align:'right'})}return d};
   if(d.getNumberOfPages()===2&&y+NH+34<H){ // caben bajo las tablas
     y+=4;tx('Notas',m,y,13,true);y+=5.5;NL.forEach(l=>{tx(l,m,y,7.5);y+=l.length*3.1+1.6});
