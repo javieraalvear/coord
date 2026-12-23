@@ -150,7 +150,7 @@ footer{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:center;justify-cont
 <div class="scroll" id="sc"><div id="grid"></div></div><div id="inc"></div></section>
 <section class="band"><div class="tabs"><div><h2>Créditos por semestre</h2><table><thead><tr><th>Semestre<th>Créditos<th>Estado</thead><tbody id="tc"></tbody></table><p id="apr"></p></div>
 <div id="xd"><h2>Créditos de extradisciplina</h2><table><thead><tr><th>Código<th>Aprobados<th>Exigidos<th>Estado</thead><tbody id="tx"></tbody></table><p class="hint ins" style="margin-top:8px">Escribe cuántos créditos llevas aprobados en cada código.</p></div></div></section>
-<section class="band" id="plan2"><div class="head"><div><h2>Lo que te queda por cursar</h2><h3 class="ac">A considerar:</h3><ul class="pts"><li id="rules"></li><li>Las asignaturas se dictan exclusivamente en el 1° semestre o en el 2° semestre, con algunas excepciones.</li></ul></div></div><p class="how"><span class="ins">Arrastra una asignatura a otro semestre, o usa las flechas. Si mueves una asignatura, el resto se reordena. También puedes pedir adelantar una asignatura, en paralelo a su prerrequisito o antes: quedará marcada con !!!, porque debe autorizarla tu coordinadora.</span> <button class="btn" id="auto" hidden>Volver al orden automático</button></p>
+<section class="band" id="plan2"><div class="head"><div><h2>Lo que te queda por cursar</h2><h3 class="ac">A considerar:</h3><ul class="pts"><li id="rules"></li><li>Las asignaturas se dictan exclusivamente en el 1° semestre o en el 2° semestre, con algunas excepciones.</li></ul></div></div><p class="how"><span class="ins">Arrastra una asignatura a otro semestre, o usa las flechas. Si mueves una asignatura, el resto se reordena. También puedes pedir adelantar una asignatura que no sea taller, en paralelo a su prerrequisito o antes: quedará marcada con !!!, porque debe autorizarla tu coordinadora.</span> <button class="btn" id="auto" hidden>Volver al orden automático</button></p>
 <div class="set">
 <label>Próximo semestre que inscribes<select id="st"></select></label>
 </div><div id="out"></div></section>
@@ -981,9 +981,9 @@ function project(P,done,o){
       const block=c=>{
         const m=c.r.filter(x=>left[x]||!(fin[x]<=t+seguido(c,P.by[x])));
         // Pedir adelantar: el estudiante puede ponerla junto a su prerrequisito o antes, y queda marcada para que la coordinación autorice.
-        // No aplica al Taller de Título (Artículo 6)
+        // No aplica a los talleres, incluido el de Título (Artículo 6). La dictación en 1° o 2° semestre se respeta igual
         delete aut[c.c];const falta=m.length&&!(c.co&&apto()&&m.every(x=>TT.r.includes(x)));
-        if(falta&&c.c!==TT.c&&w(c)===t)aut[c.c]=m;else if(falta)return 'falta '+(m.length>2?`aprobar ${m.length} prerrequisitos`:m.map(x=>P.by[x].n).join(' y '));
+        if(falta&&!/^Taller/.test(c.n)&&w(c)===t)aut[c.c]=m;else if(falta)return 'falta '+(m.length>2?`aprobar ${m.length} prerrequisitos`:m.map(x=>P.by[x].n).join(' y '));
         if(!offered(c,t))return `se dicta solo el ${c.p%2?1:2}° semestre`;
         // El tope de adelanto solo ordena la proyección automática: lo que mueve el estudiante puede adelantarse sin ese límite
         if(!w(c)&&c.p>low+P.ad&&!c.part&&!(c.co&&apto()))return 'adelanto automático';
