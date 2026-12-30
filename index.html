@@ -823,8 +823,8 @@ function parts(c,o){
 }
 // Pendientes: q = créditos por cursar, b = código original; la parte n de una dividida se llama CODIGO#n
 const items=(P,done,o)=>P.cs.filter(c=>!done.includes(c.c)).flatMap(c=>parts(c,o).map((q,i,a)=>({...c,p:!i&&a.length>1&&c.p<=8&&!o.split?.[c.c]?c.p-1:c.p,c:i?c.c+'#'+i:c.c,b:c.c,q,part:a.length>1?`parte ${i+1} de ${a.length}`:''})));
-// Talleres de la línea troncal (con número romano, Taller de título, Taller integrado): no se adelantan en paralelo a su prerrequisito
-const troncal=c=>/^Taller/.test(c.n)&&/ [IVX]+$|título|integrado/i.test(c.n);
+// Talleres que no se transan (línea troncal con número romano, Taller de título, Taller integrado, Taller de ideación y creatividad): no se adelantan en paralelo a su prerrequisito
+const troncal=c=>/^Taller/.test(c.n)&&/ [IVX]+$|título|integrado|ideación/i.test(c.n);
 function project(P,done,o){
   const D=new Set(done),I=items(P,done,o),TT=P.cs.find(c=>/^Taller de título/.test(c.n)),pc=c=>c.q/Math.max(1,c.d),span=c=>Math.max(1,Math.ceil(c.d));
   const kids={},h={};P.cs.forEach(c=>c.r.forEach(x=>(kids[x]??=[]).push(c)));
