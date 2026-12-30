@@ -812,6 +812,10 @@ const DIVIDE=['DILD556'];
 const chica=(c,q=c.k)=>q<=10&&c.d<=1&&!/^Taller (gráfico )?V$|^Taller( IV)? integrado|^Seminario de investigación/.test(c.n);
 /*ENGINE*/
 // Término: año*2 + (0 primer semestre, 1 segundo)
+// Asignaturas equivalentes: la misma asignatura (mismo nombre) en otro plan del programa que se dicta en el otro semestre.
+// El estudiante puede moverla a ese semestre, marcada con !!!, porque la cursaría como la equivalente
+const nom=n=>n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim(),EQ={};
+const equiv=(P,c,t)=>{const k=P.id+' '+c.b+' '+t%2;if(!(k in EQ)){let e=null;for(const Q of PLANS)if(Q!==P)for(const x of Q.cs)if(!e&&nom(x.n)===nom(c.n)&&offered(x,t))e={id:Q.id,c:x.c,n:x.n};EQ[k]=e}return EQ[k]};
 const tCode=t=>`${t>>1}_${t%2+1}`, offered=(c,t)=>AMBOS.some(x=>c.c.startsWith(x))||EXTRA[c.c]?.includes(tCode(t))||(c.p+1)%2===t%2;
 // Partes en que se cursa lo pendiente de una asignatura divisible. En el 22B DILD556 va en el semestre 8, que sumaría 64
 // créditos: por defecto se divide en 8 y 8, en los semestres 7 y 8, para respetar el máximo de 60
@@ -847,7 +851,7 @@ function project(P,done,o){
         // No aplica a los talleres, incluido el de Título (Artículo 6). La dictación en 1° o 2° semestre se respeta igual
         delete aut[c.c];const falta=m.length&&!(c.co&&apto()&&m.every(x=>TT.r.includes(x)));
         if(falta&&!troncal(c)&&w(c)===t)aut[c.c]=m;else if(falta)return 'falta '+(m.length>2?`aprobar ${m.length} prerrequisitos`:m.map(x=>P.by[x].n).join(' y '));
-        if(!offered(c,t))return `se dicta solo el ${c.p%2?1:2}° semestre`;
+        if(!offered(c,t)){const e=w(c)===t&&equiv(P,c,t);if(!e)return `se dicta solo el ${c.p%2?1:2}° semestre`;aut[c.c]=(aut[c.c]||[]).concat(`=${e.id}|${t%2?2:1}`)}
         // El tope de adelanto solo ordena la proyección automática: lo que mueve el estudiante puede adelantarse sin ese límite
         if(!w(c)&&c.p>low+P.ad&&!c.part&&!(c.co&&apto()))return 'adelanto automático';
       };
@@ -860,7 +864,7 @@ function project(P,done,o){
       pend.forEach(c=>{if(w(c)===t&&at[c.c]==null)why[c.c]=block(c)||`se superan los ${P.max} créditos`});
       pend=pend.filter(c=>at[c.c]==null);
     }
-    for(const k in aut){aut[k]=aut[k].filter(x=>!(fin[x]<=at[k]));if(!aut[k].length||at[k]!==o.wish[k])delete aut[k]}
+    for(const k in aut){aut[k]=aut[k].filter(x=>x[0]==='='||!(fin[x]<=at[k]));if(!aut[k].length||at[k]!==o.wish[k])delete aut[k]}
     return {at,load,why,aut,na:Object.keys(aut).length,cs:I,bad:Object.keys(why).length,end:Math.max(o.start-1,...I.filter(c=>at[c.c]!=null).map(c=>at[c.c]+span(c)-1))};
   };
   // Se prefiere el orden de la malla; las alternativas solo se usan si acortan la carrera
@@ -914,8 +918,9 @@ function grid(){
 function reqText(c){return /^Taller de título/.test(c.n)?'Requiere todo aprobado hasta 4° año':!c.r.length?'Sin prerrequisitos':c.r.length>6?`Requiere ${c.r.length} asignaturas anteriores`:'Requiere '+c.r.map(x=>P.by[x].n).join(', ')}
 const when=c=>[...new Set(R.cs.filter(x=>x.b===c.c).flatMap(x=>Array.from({length:Math.ceil(dur(x))},(_,i)=>R.at[x.c]+i)))].sort().map(tCode).join(' y ');
 // Adelantos que debe autorizar la coordinación: '' si no aplica
-const autT=c=>{const m=R.aut[c.c];if(!m)return '';if(m.length>2)return `sin aprobar ${m.length} de sus prerrequisitos`;
-  const ini=x=>Math.min(...R.cs.filter(q=>q.b===x).map(q=>R.at[q.c]));return m.map(x=>(ini(x)>R.at[c.c]?'antes de ':'en paralelo a ')+P.by[x].n).join(' y ')};
+const autT=c=>{const a=R.aut[c.c];if(!a)return '';const q=a.filter(x=>x[0]==='=').map(x=>x.slice(1).split('|')).map(([id,s])=>`en el ${s}° semestre, como su equivalente del plan ${id}`),m=a.filter(x=>x[0]!=='=');
+  if(!m.length)return q.join(' y ');if(m.length>2)return [`sin aprobar ${m.length} de sus prerrequisitos`,...q].join(' y ');
+  const ini=x=>Math.min(...R.cs.filter(q=>q.b===x).map(q=>R.at[q.c]));return [...m.map(x=>(ini(x)>R.at[c.c]?'antes de ':'en paralelo a ')+P.by[x].n),...q].join(' y ')};
 const pedidos=()=>{const a=R.cs.filter(c=>R.aut[c.c]);return a.length?['!!! Debe autorizar tu coordinadora: '+a.map(c=>`${c.n} en ${tCode(R.at[c.c])}, ${autT(c)}`).join('; ')+'.']:[]};
 function draw(){
   $('cons').hidden=true;
